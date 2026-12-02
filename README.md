@@ -18,18 +18,18 @@ This project is built using the following technologies:
 
 ## Getting Started
 
-**Prerequisites**: [Node.js](https://nodejs.org/) (version 20 or higher)
+**Prerequisites**: [Node.js](https://nodejs.org/) 26 and [Bun](https://bun.com/)
 
 Install dependencies:
 
 ```bash
-yarn install
+bun install
 ```
 
 Run the development server:
 
 ```bash
-yarn dev
+bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the
@@ -39,12 +39,12 @@ result.
 
 In the project directory, you can run:
 
-- `yarn dev`: runs the app in development mode with Turbopack.
-- `yarn build`: builds the app for production. It also runs `yarn check` before
-  building.
-- `yarn start`: runs the built app in production mode.
-- `yarn check`: runs Biome to check for linting and formatting issues.
-- `yarn format`: runs Biome to fix linting and formatting issues.
+- `bun dev`: runs the app in development mode with Turbopack.
+- `bun run build`: builds the app for production. It also runs `bun run check`
+  before building.
+- `bun start`: runs the built app in production mode.
+- `bun run check`: runs oxfmt and oxlint to check formatting and lint.
+- `bun run format`: runs oxfmt and oxlint to fix formatting and lint.
 
 ## Deploy
 

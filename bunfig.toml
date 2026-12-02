@@ -1,0 +1,3 @@
+[install]
+# Save exact versions on `bun add`, matching the pinned versions in package.json.
+exact = true
