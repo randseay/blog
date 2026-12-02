@@ -6,7 +6,7 @@ This is a personal blog project built with modern web technologies.
 
 This project is built using the following technologies:
 
-- [Next.js 15 (App Router)](https://nextjs.org/) - The React Framework for the
+- [Next.js 16 (App Router)](https://nextjs.org/) - The React Framework for the
   Web
 - [React 19](https://react.dev/) - The library for web and native user
   interfaces

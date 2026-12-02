@@ -5,7 +5,7 @@ import Prose from '@components/Prose';
 
 export default function Blurb() {
   return (
-    <div className="flex flex-col items-center gap-10 border-t-2 border-gray-200/80 pt-10 dark:border-gray-800 sm:flex-row">
+    <div className="flex flex-col items-center gap-10 border-t-2 border-gray-200/80 pt-10 sm:flex-row dark:border-gray-800">
       <div>
         <Image
           src="/2026-11-headshot.jpg"
@@ -13,7 +13,7 @@ export default function Blurb() {
           width={150}
           height={150}
           priority
-          className="flex-none rounded-full outline outline-offset-8 outline-amber-500 dark:outline-blue-300 sm:mr-3"
+          className="flex-none rounded-full outline-offset-8 outline-amber-500 outline-solid sm:mr-3 dark:outline-blue-300"
         />
       </div>
       <Prose>
