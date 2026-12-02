@@ -40,7 +40,7 @@ function Home() {
           </Prose>
 
           <Image
-            src="/2024-04-headshot.jpg"
+            src="/2026-11-headshot.jpg"
             alt="Headshot of Rand"
             width={275}
             height={275}

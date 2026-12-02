@@ -8,7 +8,7 @@ export default function Blurb() {
     <div className="flex flex-col items-center gap-10 border-t-2 border-gray-200/80 pt-10 dark:border-gray-800 sm:flex-row">
       <div>
         <Image
-          src="/2024-04-headshot.jpg"
+          src="/2026-11-headshot.jpg"
           alt="Headshot of Rand"
           width={150}
           height={150}
