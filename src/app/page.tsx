@@ -57,12 +57,13 @@ function Home() {
             I am a Staff Front-End Engineer with 13 years of frontend and
             full-stack experience building scalable web applications with React
             and TypeScript, complemented by 3 years of engineering leadership.
-            At <Link href="https://ngrok.com/">ngrok</Link>, I am driving
+            At <Link href="https://ngrok.com/">ngrok</Link>, I drove
             architecture and implementation on the front-end platform team, and
-            evolving <Link href="https://mantle.ngrok.com/">Mantle</Link>, our
-            open-source component library. My background includes roles at{' '}
-            <Link href="https://dispel.com/">Dispel</Link>, and{' '}
-            <Link href="https://cloud.google.com/">Google Cloud</Link> with{' '}
+            evolved <Link href="https://mantle.ngrok.com/">Mantle</Link>,
+            ngrok&apos;s open-source component library. My background includes
+            leading teams at <Link href="https://dispel.com/">Dispel</Link> and
+            nearly five years at{' '}
+            <Link href="https://cloud.google.com/">Google Cloud</Link> on{' '}
             <Link href="https://cloud.google.com/bigquery">
               Google BigQuery
             </Link>{' '}
