@@ -45,7 +45,7 @@ function Home() {
             width={275}
             height={275}
             priority
-            className="rounded-full outline outline-offset-8 outline-amber-500 dark:outline-blue-300 sm:mr-3"
+            className="rounded-full outline-offset-8 outline-amber-500 outline-solid sm:mr-3 dark:outline-blue-300"
           />
         </div>
 

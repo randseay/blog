@@ -6,15 +6,19 @@ import {
   SunIcon,
 } from '@heroicons/react/24/outline';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+const subscribeToNothing = () => () => {};
 
 export default function ThemeSwitch() {
-  const [mounted, setMounted] = useState(false);
+  // The theme is only known on the client, so render nothing during SSR and
+  // hydration to avoid a mismatched icon.
+  const mounted = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
   const { theme, setTheme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return null;
@@ -28,7 +32,7 @@ export default function ThemeSwitch() {
 
   return (
     <div className="flex items-center gap-x-1">
-      <p className="hidden font-light text-gray-500 dark:text-gray-400 sm:block">
+      <p className="hidden font-light text-gray-500 sm:block dark:text-gray-400">
         Theme
       </p>
 

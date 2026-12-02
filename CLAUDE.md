@@ -17,8 +17,9 @@ There is no test suite configured.
 
 ## Architecture
 
-This is a personal blog built with **Next.js 15 (App Router)**, **React 19**,
-**TypeScript**, **Tailwind CSS**, and **MDX**.
+This is a personal blog built with **Next.js 16 (App Router)**, **React 19**,
+**TypeScript 7**, **Tailwind CSS 4**, and **MDX**. Tailwind is configured
+CSS-first in `src/app/globals.css` (no `tailwind.config.js`).
 
 ### Content System
 
