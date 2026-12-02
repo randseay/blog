@@ -40,7 +40,7 @@ function Home() {
           </Prose>
 
           <Image
-            src="/2024-04-headshot.jpg"
+            src="/2026-11-headshot.jpg"
             alt="Headshot of Rand"
             width={275}
             height={275}
@@ -54,15 +54,17 @@ function Home() {
         <Prose>
           <h2>A Little About Me</h2>
           <p>
-            I am a Staff Front-End Engineer with 13 years of frontend and
-            full-stack experience building scalable web applications with React
-            and TypeScript, complemented by 3 years of engineering leadership.
-            At <Link href="https://ngrok.com/">ngrok</Link>, I am driving
-            architecture and implementation on the front-end platform team, and
-            evolving <Link href="https://mantle.ngrok.com/">Mantle</Link>, our
-            open-source component library. My background includes roles at{' '}
-            <Link href="https://dispel.com/">Dispel</Link>, and{' '}
-            <Link href="https://cloud.google.com/">Google Cloud</Link> with{' '}
+            I am a staff software engineer with a frontend focus and 13+ years
+            of building for the web, deep in React and TypeScript, spanning
+            frontend architecture, design systems, and full-stack feature
+            development, complemented by 3 years of engineering leadership. At{' '}
+            <Link href="https://ngrok.com/">ngrok</Link>, I drove architecture
+            and implementation on the front-end platform team, and evolved{' '}
+            <Link href="https://mantle.ngrok.com/">Mantle</Link>, ngrok&apos;s
+            open-source component library. My background includes leading teams
+            at <Link href="https://dispel.com/">Dispel</Link> and nearly five
+            years at <Link href="https://cloud.google.com/">Google Cloud</Link>{' '}
+            on{' '}
             <Link href="https://cloud.google.com/bigquery">
               Google BigQuery
             </Link>{' '}
@@ -71,9 +73,10 @@ function Home() {
           </p>
 
           <p>
-            My wife and I and our three kids are in the greater Portland area,
+            My wife and I and our four kids are in the greater Portland area,
             and love the Pacific Northwest. I enjoy woodworking, cooking,
-            reading, and playing basketball and ultimate frisbee.
+            playing guitar, backpacking, disc golf, video games, and playing
+            basketball and soccer.
           </p>
           <div className="not-prose inline-flex">
             <ButtonLink href="/about">
