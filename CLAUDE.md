@@ -64,7 +64,7 @@ and extracts unique tags.
 - oxlint for linting with `react`, `typescript`, `nextjs`, `jsx-a11y`, `import`
   plugins
 - Some posts include interactive Sandpack code editors (`Editor` component)
-- Node.js >= 24 required
+- Node.js 26 required (`.nvmrc`)
 
 ## CI
 
