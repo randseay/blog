@@ -8,8 +8,8 @@ code in this repository.
 ```bash
 yarn dev        # Dev server with Turbopack
 yarn build      # Lint check + production build
-yarn run check  # Prettier format check + oxlint
-yarn format     # Prettier auto-format + oxlint auto-fix
+yarn run check  # oxfmt format check + oxlint
+yarn format     # oxfmt auto-format + oxlint auto-fix
 yarn lint       # oxlint only
 ```
 
@@ -59,8 +59,8 @@ and extracts unique tags.
   needed (Tag filtering, ThemeSwitch)
 - Tailwind utility classes for all styling; dark mode via class strategy with
   `next-themes`
-- Prettier for formatting (single quotes, 80-char width, prose wrap always);
-  `prettier-plugin-tailwindcss` for class sorting
+- oxfmt for formatting (single quotes, 80-char width, prose wrap always) with
+  built-in Tailwind class sorting; config in `.oxfmtrc.json`
 - oxlint for linting with `react`, `typescript`, `nextjs`, `jsx-a11y`, `import`
   plugins
 - Some posts include interactive Sandpack code editors (`Editor` component)
@@ -68,5 +68,5 @@ and extracts unique tags.
 
 ## CI
 
-GitHub Actions runs `yarn run check` (Prettier + oxlint) on push and PRs.
+GitHub Actions runs `yarn run check` (oxfmt + oxlint) on push and PRs.
 Deployment is handled via Vercel.
