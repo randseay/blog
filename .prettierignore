@@ -32,3 +32,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# next.js agent instructions, managed by `next dev`; reformatting it causes churn on every run.
+AGENTS.md
