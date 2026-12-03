@@ -6,11 +6,11 @@ code in this repository.
 ## Commands
 
 ```bash
-yarn dev        # Dev server with Turbopack
-yarn build      # Lint check + production build
-yarn run check  # oxfmt format check + oxlint
-yarn format     # oxfmt auto-format + oxlint auto-fix
-yarn lint       # oxlint only
+bun dev         # Dev server with Turbopack
+bun run build   # Lint check + production build
+bun run check   # oxfmt format check + oxlint
+bun run format  # oxfmt auto-format + oxlint auto-fix
+bun run lint    # oxlint only
 ```
 
 There is no test suite configured.
@@ -64,9 +64,10 @@ and extracts unique tags.
 - oxlint for linting with `react`, `typescript`, `nextjs`, `jsx-a11y`, `import`
   plugins
 - Some posts include interactive Sandpack code editors (`Editor` component)
-- Node.js 26 required (`.nvmrc`)
+- Node.js 26 (`.nvmrc`) runs Next; Bun (pinned via `packageManager`) is the
+  package manager and script runner
 
 ## CI
 
-GitHub Actions runs `yarn run check` (oxfmt + oxlint) on push and PRs.
-Deployment is handled via Vercel.
+GitHub Actions runs `bun run check` (oxfmt + oxlint) on push and PRs. Deployment
+is handled via Vercel.
