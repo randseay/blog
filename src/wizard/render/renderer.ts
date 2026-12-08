@@ -10,6 +10,8 @@ export interface SpriteDraw {
    * on the sprite so it snaps to the same pixel grid.
    */
   shadow?: { width: number; height: number };
+  /** 0 to 1; defaults to fully opaque. */
+  opacity?: number;
 }
 
 export interface LightDraw {

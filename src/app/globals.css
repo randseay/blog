@@ -180,3 +180,43 @@ a[data-wizard-target]:not([class*='rounded']) {
 html:has(.wizard-mode-frame[open]) body {
   padding-bottom: 4rem;
 }
+
+/* Wizard mode's invisible twin of the header portrait button, pinned on it. */
+.wizard-mode-button-twin {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  position-area: center;
+}
+
+/*
+ * The header portrait button glows like the control bar while wizard mode is
+ * on. A ring instead of a border, so the button doesn't shift.
+ */
+.wizard-mode-button[aria-pressed='true'] {
+  --frame: var(--color-amber-500);
+  background-color: var(--color-wizard-bar);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--frame) 60%, transparent),
+    0 0 32px 6px color-mix(in oklab, var(--frame) 40%, transparent);
+}
+
+.dark .wizard-mode-button[aria-pressed='true'] {
+  --frame: var(--color-blue-300);
+  background-color: var(--color-blue-200);
+}
+
+/* Hovering the invisible twin brightens the real button underneath. */
+html:has(.wizard-mode-button-twin:hover) .wizard-mode-button {
+  background-color: var(--color-amber-200);
+}
+
+.dark:has(.wizard-mode-button-twin:hover) .wizard-mode-button {
+  background-color: var(--color-blue-100);
+}
+
+@supports not (anchor-name: --wizard-mode-button) {
+  .wizard-mode-button-twin {
+    display: none !important;
+  }
+}

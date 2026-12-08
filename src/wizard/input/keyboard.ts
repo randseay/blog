@@ -12,7 +12,7 @@ const BINDINGS: Record<string, Vec2> = {
   KeyD: vec(1, 0),
 };
 
-export type KeyAction = 'interact';
+export type KeyAction = 'interact' | 'ghost';
 
 /** Held to run. */
 const RUN_KEYS = new Set(['ShiftLeft', 'ShiftRight']);
@@ -21,6 +21,7 @@ const RUN_KEYS = new Set(['ShiftLeft', 'ShiftRight']);
 const ACTIONS: Record<string, KeyAction> = {
   KeyE: 'interact',
   Enter: 'interact',
+  KeyG: 'ghost',
 };
 
 /** Unit-length move direction for the held keys, so diagonals aren't faster. */

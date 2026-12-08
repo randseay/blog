@@ -57,6 +57,8 @@ const STROLL_ATTEMPTS = 8;
 /** The part of him that collides: his feet, in art pixels. */
 const FEET_WIDTH = 14;
 const FEET_HEIGHT = 4;
+/** How see-through he is in ghost mode. */
+const GHOST_OPACITY = 0.5;
 /** Ground shadow under him, in art pixels. */
 const SHADOW = { width: 18, height: 5 };
 
@@ -191,6 +193,7 @@ const states: States<WizardState, Context> = {
     exit({ wizard }) {
       wizard.intent = vec(0, 0);
       wizard.running = false;
+      wizard.ghost = false;
     },
   },
 };
@@ -209,6 +212,8 @@ export class Wizard implements Entity {
   intent: Vec2 = vec(0, 0);
   /** Shift is held while you steer. */
   running = false;
+  /** Ghost mode: walks through obstacles. Only while you steer him. */
+  ghost = false;
   restTimer = 0;
   tuning: WizardTuning = { ...DEFAULT_TUNING };
   #light = 0;
@@ -314,8 +319,9 @@ export class Wizard implements Entity {
    */
   moveTo(point: Vec2) {
     const env = this.#environment;
-    // If the page scrolled an obstacle onto him, let him walk out of it.
-    if (env.blocked(this.#feet(this.position))) {
+    // Ghosts go through everything. And if the page scrolled an obstacle onto
+    // him, let him walk out of it.
+    if (this.ghost || env.blocked(this.#feet(this.position))) {
       this.position = this.#clampToBounds(point);
       return;
     }
@@ -399,7 +405,13 @@ export class Wizard implements Entity {
     const frame = this.#animation.frame;
 
     return {
-      sprite: { frame, position: topLeft, shadow: SHADOW },
+      sprite: {
+        frame,
+        position: topLeft,
+        // Ghosts float: see-through, and no shadow.
+        shadow: this.ghost ? undefined : SHADOW,
+        opacity: this.ghost ? GHOST_OPACITY : 1,
+      },
       light: {
         center: vec(
           topLeft.x + frame.staffTip.x * this.#artScale,

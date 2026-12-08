@@ -184,7 +184,7 @@ export class Canvas2DRenderer implements Renderer {
     return canvas;
   }
 
-  #drawSprite({ frame, position }: SpriteDraw, scene: Scene) {
+  #drawSprite({ frame, position, opacity = 1 }: SpriteDraw, scene: Scene) {
     const { canvas, context } = this.#sprite;
     const width = this.#frameWidth;
     const height = this.#frameHeight;
@@ -207,6 +207,7 @@ export class Canvas2DRenderer implements Renderer {
     }
 
     const pixelSize = this.#pixelSize;
+    this.#context.globalAlpha = opacity;
     this.#context.drawImage(
       canvas,
       this.#toDevice(position.x),
@@ -214,6 +215,7 @@ export class Canvas2DRenderer implements Renderer {
       width * pixelSize,
       height * pixelSize,
     );
+    this.#context.globalAlpha = 1;
   }
 
   /** Dims each art pixel by ambient light, brightened by nearby lights. */

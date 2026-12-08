@@ -299,6 +299,30 @@ describe('scrolling', () => {
   });
 });
 
+describe('ghost mode', () => {
+  test('walks through obstacles and floats see-through', () => {
+    const wizard = createWizard({
+      blocked: (feet) => feet.x + feet.width > 450,
+    });
+    wizard.setControlled(true);
+    wizard.ghost = true;
+    wizard.intent = { x: 1, y: 0 };
+    wizard.update(1);
+    expect(wizard.position.x).toBe(520);
+    const { sprite } = wizard.parts(1);
+    expect(sprite.opacity).toBe(0.5);
+    expect(sprite.shadow).toBeUndefined();
+  });
+
+  test('ends with wizard mode', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.ghost = true;
+    wizard.setControlled(false);
+    expect(wizard.ghost).toBe(false);
+  });
+});
+
 describe('obstacles', () => {
   const wall = { x: 450, y: 0, width: 100, height: 600 };
   const blocked = (feet: {

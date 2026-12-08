@@ -11,6 +11,8 @@ import { Fragment, useEffect, useRef } from 'react';
 
 import Kbd from '@components/Kbd';
 
+import { WIZARD_MODE_BUTTON_ANCHOR } from './WizardModeButton';
+
 interface WizardModeDialogProps {
   onClose(): void;
   /** Extra controls; the page underneath is inert, so they must live in here. */
@@ -39,6 +41,7 @@ const CONTROLS: { keys: Key[][]; action: string }[] = [
   },
   { keys: [[{ label: 'Shift' }]], action: 'Run' },
   { keys: [[{ label: 'E' }]], action: 'Use' },
+  { keys: [[{ label: 'G' }]], action: 'Ghost' },
   { keys: [[{ label: 'Esc' }]], action: 'Exit' },
 ];
 
@@ -123,6 +126,18 @@ export default function WizardModeDialog({
           <XMarkIcon className="h-6 w-6 stroke-2 max-sm:h-5 max-sm:w-5" />
         </button>
       </div>
+      {/*
+        An invisible click target exactly on the header's portrait button,
+        which is inert now. Invisible so the real button (and the wizard
+        walking over it) shows through; the overlay draws above his canvas.
+      */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Exit wizard mode"
+        style={{ positionAnchor: WIZARD_MODE_BUTTON_ANCHOR }}
+        className="wizard-mode-button-twin pointer-events-auto hidden h-10 w-10 rounded-full pointer-fine:block"
+      />
       {children}
     </dialog>
   );
