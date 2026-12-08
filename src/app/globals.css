@@ -109,8 +109,9 @@ body {
 
 /* Whatever the wizard is standing next to (`src/wizard/world/page.ts`). */
 [data-wizard-target] {
-  outline: 3px solid var(--color-amber-500);
-  outline-offset: 4px;
+  /* Thin and close, so it doesn't crowd neighboring words. */
+  outline: 2px solid var(--color-amber-500);
+  outline-offset: 2px;
 }
 
 /* Soften plain edges; rounded buttons, tags, and images keep their own shape. */

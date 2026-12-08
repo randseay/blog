@@ -45,6 +45,16 @@ export const EFFECTS = {
     keyframes: [{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
     options: { duration: 800, easing: 'ease-in-out' },
   },
+  /** Thrown out to the right, curving up, and swooping back like a disc. */
+  throw: {
+    keyframes: [
+      { transform: 'translate(0, 0) rotate(0turn)', easing: 'ease-out' },
+      { transform: 'translate(3em, -1.2em) rotate(2turn)', offset: 0.4 },
+      { transform: 'translate(4em, -0.4em) rotate(3turn)', offset: 0.55 },
+      { transform: 'translate(0, 0) rotate(5turn)', easing: 'ease-in' },
+    ],
+    options: { duration: 1400 },
+  },
   /** Two bounces, the second smaller, like a dropped ball. */
   bounce: {
     keyframes: [

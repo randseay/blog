@@ -19,7 +19,8 @@ export function Playful({
     <span
       data-wizard-effect={effect}
       data-wizard-label={label}
-      className="inline-block"
+      // Room on both sides so his highlight doesn't crowd nearby words.
+      className="mx-1 inline-block"
     >
       {children}
     </span>

@@ -31,7 +31,7 @@ export default function ThemeSwitch() {
   };
 
   return (
-    <div className="flex items-center gap-x-1">
+    <div className="flex items-center gap-x-2">
       <p className="hidden font-light text-gray-500 sm:block dark:text-gray-400">
         Theme
       </p>
