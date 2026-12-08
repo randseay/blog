@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef } from 'react';
 
@@ -25,6 +26,7 @@ export default function Wizard() {
   const controllingRef = useRef(false);
   const { controlling, setControlling, setReady } = useWizard();
   const { resolvedTheme } = useTheme();
+  const router = useRouter();
   const dark = resolvedTheme === 'dark';
 
   useEffect(() => {
@@ -47,7 +49,6 @@ export default function Wizard() {
       const game = await createGame({
         canvas,
         darkMode: darkRef.current,
-        onActivate: () => setControlling(true),
       }).catch(
         // He's decorative. If the sprite sheet fails to load, the page carries on without him.
         () => null,
@@ -57,6 +58,16 @@ export default function Wizard() {
         game.destroy();
         return;
       }
+      game.events.on('activate', () => setControlling(true));
+      game.events.on('navigate', ({ href }) => {
+        const url = new URL(href, location.href);
+        // Same-site links stay client-side so he keeps walking without a reload.
+        if (url.origin === location.origin) {
+          router.push(`${url.pathname}${url.search}${url.hash}`);
+        } else {
+          location.assign(url);
+        }
+      });
       game.setControlled(controllingRef.current);
       gameRef.current = game;
       setReady(true);
@@ -69,7 +80,7 @@ export default function Wizard() {
       gameRef.current = null;
       setReady(false);
     };
-  }, [setReady, setControlling]);
+  }, [router, setReady, setControlling]);
 
   return (
     <>

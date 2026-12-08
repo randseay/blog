@@ -97,3 +97,14 @@ body {
 .wizard-hover * {
   cursor: pointer !important;
 }
+
+/* The link the wizard is standing next to (`src/wizard/world/page.ts`). */
+[data-wizard-target] {
+  outline: 3px solid var(--color-amber-500);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.dark [data-wizard-target] {
+  outline-color: var(--color-blue-300);
+}

@@ -1,0 +1,97 @@
+import { describe, expect, test } from 'bun:test';
+
+import { createClipLibrary } from '../assets/clips';
+import type { SpriteManifest } from '../assets/types';
+import { Wizard } from '../entities/wizard';
+import type { Rect } from '../engine/rect';
+import type { PageLink } from './page';
+import { World } from './world';
+
+const frame = { x: 0, y: 0, staffTip: { x: 8, y: 4 } };
+const manifest: SpriteManifest = {
+  image: '',
+  frameWidth: 32,
+  frameHeight: 32,
+  clips: { 'walk-front': [frame] },
+};
+
+function setup({
+  links = [],
+  obstacles = [],
+}: {
+  links?: PageLink[];
+  obstacles?: Rect[];
+} = {}) {
+  const world = new World({ links: () => links, obstacles: () => obstacles });
+  const wizard = new Wizard({
+    clips: createClipLibrary(manifest),
+    environment: world.environment({
+      bounds: () => ({ width: 800, height: 600 }),
+      reducedMotion: () => false,
+      random: () => 0.5,
+    }),
+    artScale: 2,
+    frameWidth: 32,
+    frameHeight: 32,
+    // Body center is 32px above the feet: (400, 268).
+    snapshot: { x: 400, y: 300, facing: 'front' },
+    lightOn: false,
+  });
+  world.setWizard(wizard);
+  return { world, wizard };
+}
+
+function fakeLink(href: string, x: number, y: number) {
+  const calls: boolean[] = [];
+  const link: PageLink = {
+    href,
+    rect: { x, y, width: 40, height: 16 },
+    highlight: (on) => calls.push(on),
+  };
+  return { link, calls };
+}
+
+describe('World', () => {
+  test('highlights the nearest link in reach only while steering', () => {
+    const near = fakeLink('/near', 420, 260);
+    const far = fakeLink('/far', 700, 50);
+    const { world, wizard } = setup({ links: [near.link, far.link] });
+
+    world.update(1 / 60);
+    expect(world.target).toBeNull();
+
+    wizard.setControlled(true);
+    world.update(1 / 60);
+    expect(world.target).toBe(near.link);
+    expect(near.calls).toEqual([true]);
+
+    wizard.setControlled(false);
+    world.update(1 / 60);
+    expect(near.calls).toEqual([true, false]);
+  });
+
+  test('interacting opens the highlighted link', () => {
+    const near = fakeLink('/near', 420, 260);
+    const { world, wizard } = setup({ links: [near.link] });
+    const opened: string[] = [];
+    world.events.on('navigate', ({ href }) => opened.push(href));
+
+    world.interact();
+    expect(opened).toEqual([]);
+
+    wizard.setControlled(true);
+    world.update(1 / 60);
+    world.interact();
+    expect(opened).toEqual(['/near']);
+  });
+
+  test('page obstacles block him', () => {
+    const { world, wizard } = setup({
+      obstacles: [{ x: 430, y: 0, width: 50, height: 600 }],
+    });
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    for (let i = 0; i < 60; i++) world.update(1 / 60);
+    expect(wizard.position.x).toBeLessThanOrEqual(430 - 14);
+  });
+});

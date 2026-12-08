@@ -17,6 +17,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     bounds: () => ({ width: 800, height: 600 }),
     reducedMotion: () => false,
     random: () => 0,
+    blocked: () => false,
     ...overrides,
   };
   return new Wizard({
@@ -68,13 +69,13 @@ describe('Wizard', () => {
     const wizard = createWizard();
     wizard.setLight(true);
     wizard.update(0.2);
-    expect(wizard.draw(1).light.intensity).toBeCloseTo(0.5);
+    expect(wizard.parts(1).light.intensity).toBeCloseTo(0.5);
     wizard.update(1);
-    expect(wizard.draw(1).light.intensity).toBe(1);
+    expect(wizard.parts(1).light.intensity).toBe(1);
   });
 
   test('centers the light on the staff tip', () => {
-    const { sprite, light } = createWizard().draw(1);
+    const { sprite, light } = createWizard().parts(1);
     expect(light.center).toEqual({
       x: sprite.position.x + 8 * 2,
       y: sprite.position.y + 4 * 2,
@@ -115,8 +116,47 @@ describe('controlled', () => {
     const wizard = createWizard({ reducedMotion: () => true });
     wizard.setControlled(true);
     wizard.intent = { x: 1, y: 0 };
-    const first = wizard.draw(1).sprite.frame;
+    const first = wizard.parts(1).sprite.frame;
     wizard.update(0.15);
-    expect(wizard.draw(1).sprite.frame).not.toBe(first);
+    expect(wizard.parts(1).sprite.frame).not.toBe(first);
+  });
+});
+
+describe('obstacles', () => {
+  const wall = { x: 450, y: 0, width: 100, height: 600 };
+  const blocked = (feet: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }) => feet.x < wall.x + wall.width && wall.x < feet.x + feet.width;
+
+  test('stops at an obstacle and slides along it', () => {
+    const wizard = createWizard({ blocked });
+    wizard.setControlled(true);
+    wizard.intent = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+    for (let i = 0; i < 60; i++) wizard.update(1 / 60);
+    expect(wizard.position.x).toBeLessThanOrEqual(450 - 14);
+    expect(wizard.position.y).toBeGreaterThan(300);
+  });
+
+  test('can walk out of an obstacle that scrolled onto him', () => {
+    const wizard = createWizard({ blocked: () => true });
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.update(0.5);
+    expect(wizard.position.x).toBe(460);
+  });
+
+  test('never picks a stroll target inside an obstacle', () => {
+    let calls = 0;
+    const wizard = createWizard({
+      random: () => (calls++ % 7) / 7,
+      blocked: (feet) => feet.x > 420,
+    });
+    for (let i = 0; i < 20; i++) {
+      const target = wizard.pickStroll();
+      if (target) expect(target.x - 14).toBeLessThanOrEqual(420);
+    }
   });
 });
