@@ -70,6 +70,20 @@ and extracts unique tags.
 - Node.js 26 (`.nvmrc`) runs Next; Bun (pinned via `packageManager`) is the
   package manager and script runner
 
+### Wizard Hooks
+
+Pages talk to the wizard (`src/wizard/`) through data attributes, with no wizard
+code needed:
+
+- `data-wizard-obstacle` - he can't walk over it (every `img` already is)
+- `data-wizard-ignore` - hides a link or button from him
+- `data-wizard-spawn` - where he arrives on a fresh visit (the header logo)
+- `data-wizard-target` - set by the wizard on whatever he's next to; styled in
+  `globals.css`
+
+In the browser console, `wizard.tune()` opens the movement tuning panel and
+`wizard.enter()` replays his entrance.
+
 ## CI
 
 GitHub Actions runs `bun run check` (oxfmt + oxlint) and `bun test` on push and

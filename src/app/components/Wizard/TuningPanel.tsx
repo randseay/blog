@@ -76,7 +76,7 @@ export default function TuningPanel({
   return (
     <form
       onSubmit={(event) => event.preventDefault()}
-      className="pointer-events-auto absolute bottom-20 left-4 w-72 space-y-3 rounded-lg bg-gray-900/90 p-4 text-sm text-white shadow-lg"
+      className="pointer-events-auto absolute top-22 left-4 w-72 space-y-3 rounded-lg bg-gray-900/90 p-4 text-sm text-white shadow-lg"
     >
       <div className="flex items-center justify-between">
         <p className="font-semibold">Wizard tuning</p>

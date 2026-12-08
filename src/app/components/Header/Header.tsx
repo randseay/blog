@@ -7,7 +7,8 @@ import { WizardModeButton } from '@components/Wizard';
 
 export default function Header() {
   return (
-    <div className="flex items-center justify-between p-4">
+    // Same width as `PageWrap`, so the nav lines up with the content.
+    <div className="mx-auto flex w-full max-w-5xl items-center justify-between p-4">
       {/* The wizard walks in and stops just right of this. */}
       <Link href="/" data-wizard-spawn>
         <div className="flex items-center gap-x-2">
