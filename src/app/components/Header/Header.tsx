@@ -23,6 +23,7 @@ export default function Header() {
       </Link>
 
       <div className="flex items-center gap-x-3 sm:gap-x-6">
+        <WizardModeButton />
         <nav className="flex items-center gap-x-2">
           <ButtonLink variant="secondary" href="/about">
             About
@@ -32,7 +33,6 @@ export default function Header() {
           </ButtonLink>
         </nav>
 
-        <WizardModeButton />
         <ThemeSwitch />
       </div>
     </div>

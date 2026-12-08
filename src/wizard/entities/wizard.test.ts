@@ -12,6 +12,8 @@ const frame = {
 };
 const manifest: SpriteManifest = {
   image: '',
+  width: 64,
+  height: 32,
   frameWidth: 32,
   frameHeight: 32,
   clips: { 'walk-front': [frame, { ...frame, x: 32 }] },

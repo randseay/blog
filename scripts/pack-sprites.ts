@@ -161,6 +161,8 @@ async function main() {
   const composites: OverlayOptions[] = [];
   const manifest: SpriteManifest = {
     image: `/sprites/${CHARACTER}.png`,
+    width: 0,
+    height: 0,
     frameWidth: 0,
     frameHeight: 0,
     clips: {},
@@ -198,6 +200,8 @@ async function main() {
 
   manifest.frameWidth = frameSize!.width;
   manifest.frameHeight = frameSize!.height;
+  manifest.width = columns * frameSize!.width;
+  manifest.height = clipNames.length * frameSize!.height;
 
   await mkdir(join('public', 'sprites'), { recursive: true });
   await sharp({
