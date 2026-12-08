@@ -98,10 +98,14 @@ body {
   cursor: pointer !important;
 }
 
-/* The link the wizard is standing next to (`src/wizard/world/page.ts`). */
+/* Whatever the wizard is standing next to (`src/wizard/world/page.ts`). */
 [data-wizard-target] {
   outline: 3px solid var(--color-amber-500);
   outline-offset: 4px;
+}
+
+/* Soften text links; rounded buttons and tags keep their own shape. */
+a[data-wizard-target]:not([class*='rounded']) {
   border-radius: 2px;
 }
 

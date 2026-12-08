@@ -12,6 +12,8 @@ export default function WizardModeButton() {
   return (
     <button
       type="button"
+      // He'd only be entering the mode he's already in.
+      data-wizard-ignore
       onClick={() => setControlling(true)}
       className="hidden rounded-full p-2 text-amber-600 hover:bg-gray-200 hover:text-gray-900 dark:text-blue-300 dark:hover:bg-gray-800 dark:hover:text-white pointer-fine:block"
       title="Wizard mode"

@@ -1,26 +1,43 @@
 import type { Rect } from '../engine/rect';
 
-/** A link on the page the wizard can walk up to and open. */
-export interface PageLink {
+/** What happens when he uses something. */
+export type Interaction =
+  /** Links go through the app's router, so it's reported as an event. */
+  | { type: 'navigate'; href: string }
+  /** Buttons are simply pressed. */
+  | { type: 'press'; press(): void };
+
+/** Something on the page he can walk up to and use. */
+export interface Interactable {
   /** One rect per line box, so a link that wraps isn't one giant block. */
   rects: readonly Rect[];
-  href: string;
+  interaction: Interaction;
   highlight(on: boolean): void;
 }
 
 /** What the world needs to know about the page, in viewport CSS pixels. */
 export interface PageSource {
   obstacles(): readonly Rect[];
-  links(): readonly PageLink[];
+  interactables(): readonly Interactable[];
   /** What he stops beside when he arrives, if the page marks something. */
   spawnAnchor(): Rect | null;
 }
 
 /** Things he can't walk over. Opt more in with `data-wizard-obstacle`. */
 const OBSTACLE_SELECTOR = 'img, [data-wizard-obstacle]';
-const LINK_SELECTOR = 'a[href]';
+/**
+ * Links and buttons, minus wizard mode's own controls (they live in the
+ * dialog) and anything opted out with `data-wizard-ignore`.
+ */
+const INTERACTABLE_SELECTOR = [
+  'a[href]',
+  'button:not(:disabled)',
+  '[role="button"]',
+]
+  .map((selector) => `${selector}:not(dialog *, [data-wizard-ignore])`)
+  .join(', ');
 const SPAWN_SELECTOR = '[data-wizard-spawn]';
-/** Set on the link he's next to; styled in `globals.css`. */
+/** Set on whatever he's next to; styled in `globals.css`. */
 const TARGET_ATTRIBUTE = 'data-wizard-target';
 
 const toRect = ({ x, y, width, height }: DOMRectReadOnly): Rect => ({
@@ -45,7 +62,7 @@ const isVisible = ({ x, y, width, height }: Rect) =>
 export class DomPageSource implements PageSource {
   #dirty = true;
   #obstacles: Rect[] = [];
-  #links: PageLink[] = [];
+  #interactables: Interactable[] = [];
   #mutations: MutationObserver;
   #resizes: ResizeObserver;
 
@@ -68,9 +85,9 @@ export class DomPageSource implements PageSource {
     return this.#obstacles;
   }
 
-  links() {
+  interactables() {
     this.#refresh();
-    return this.#links;
+    return this.#interactables;
   }
 
   spawnAnchor() {
@@ -100,15 +117,18 @@ export class DomPageSource implements PageSource {
       .map((element) => toRect(element.getBoundingClientRect()))
       .filter(isVisible);
 
-    this.#links = [
-      ...document.querySelectorAll<HTMLAnchorElement>(LINK_SELECTOR),
+    this.#interactables = [
+      ...document.querySelectorAll<HTMLElement>(INTERACTABLE_SELECTOR),
     ]
-      .map((element) => ({
+      .map((element): Interactable => ({
         rects: [...element.getClientRects()].map(toRect).filter(isVisible),
-        href: element.href,
+        interaction:
+          element instanceof HTMLAnchorElement
+            ? { type: 'navigate', href: element.href }
+            : { type: 'press', press: () => element.click() },
         highlight: (on: boolean) =>
           element.toggleAttribute(TARGET_ATTRIBUTE, on),
       }))
-      .filter((link) => link.rects.length > 0);
+      .filter((interactable) => interactable.rects.length > 0);
   }
 }

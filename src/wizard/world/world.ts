@@ -4,9 +4,9 @@ import { distanceToRect, intersects, type Rect } from '../engine/rect';
 import { vec, clamp } from '../engine/vector';
 import type { Entrance, Wizard, WizardEnvironment } from '../entities/wizard';
 import type { Scene } from '../render/renderer';
-import type { PageLink, PageSource } from './page';
+import type { Interactable, PageSource } from './page';
 
-/** How close (CSS pixels) his body has to be to a link to reach it. */
+/** How close (CSS pixels) his body has to be to something to reach it. */
 const REACH = 40;
 /** Space between him and the spawn anchor when he arrives. */
 const ARRIVAL_GAP = 24;
@@ -15,7 +15,7 @@ const ARRIVAL_GAP = 24;
 export type WorldEvents = {
   /** Someone clicked the wizard. */
   activate: undefined;
-  /** He opened a link. */
+  /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
 };
 
@@ -28,7 +28,7 @@ export class World {
   readonly page: PageSource;
   readonly #entities: Entity[] = [];
   #wizard: Wizard | null = null;
-  #target: PageLink | null = null;
+  #target: Interactable | null = null;
 
   constructor(page: PageSource) {
     this.page = page;
@@ -71,7 +71,7 @@ export class World {
     this.#entities.push(entity);
   }
 
-  /** The player character. Links are only reachable while you steer him. */
+  /** The player character. Things are only reachable while you steer him. */
   setWizard(wizard: Wizard) {
     this.#wizard = wizard;
     this.add(wizard);
@@ -95,24 +95,29 @@ export class World {
     return { ...scene, ...lighting };
   }
 
-  /** The interact key: opens the link he's next to, if any. */
+  /** The interact key: uses whatever he's next to, if anything. */
   interact() {
-    if (this.#target) this.events.emit('navigate', { href: this.#target.href });
+    const interaction = this.#target?.interaction;
+    if (interaction?.type === 'navigate') {
+      this.events.emit('navigate', { href: interaction.href });
+    } else if (interaction?.type === 'press') {
+      interaction.press();
+    }
   }
 
   #updateTarget() {
     const wizard = this.#wizard;
-    let next: PageLink | null = null;
+    let next: Interactable | null = null;
 
     if (wizard?.state === 'controlled') {
       let nearest = REACH;
-      for (const link of this.page.links()) {
+      for (const candidate of this.page.interactables()) {
         const distance = Math.min(
-          ...link.rects.map((rect) => distanceToRect(wizard.center, rect)),
+          ...candidate.rects.map((rect) => distanceToRect(wizard.center, rect)),
         );
         if (distance <= nearest) {
           nearest = distance;
-          next = link;
+          next = candidate;
         }
       }
     }
