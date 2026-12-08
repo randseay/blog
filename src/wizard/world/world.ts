@@ -6,8 +6,6 @@ import type { Entrance, Wizard, WizardEnvironment } from '../entities/wizard';
 import type { Scene } from '../render/renderer';
 import type { Interactable, PageSource } from './page';
 
-/** How close (CSS pixels) his body has to be to something to reach it. */
-const REACH = 40;
 /** Space between him and the spawn anchor when he arrives. */
 const ARRIVAL_GAP = 24;
 
@@ -37,11 +35,14 @@ export class World {
   }
 
   /** The wizard's view of the world. */
-  environment(base: Omit<WizardEnvironment, 'blocked'>): WizardEnvironment {
+  environment(
+    base: Omit<WizardEnvironment, 'blocked' | 'scroll'>,
+  ): WizardEnvironment {
     return {
       ...base,
       blocked: (feet: Rect) =>
         this.page.obstacles().some((obstacle) => intersects(feet, obstacle)),
+      scroll: (dy) => this.page.scrollBy(dy),
     };
   }
 
@@ -112,7 +113,7 @@ export class World {
     let next: Interactable | null = null;
 
     if (wizard?.state === 'controlled') {
-      let nearest = REACH;
+      let nearest = wizard.tuning.reach;
       for (const candidate of this.page.interactables()) {
         const distance = Math.min(
           ...candidate.rects.map((rect) => distanceToRect(wizard.center, rect)),

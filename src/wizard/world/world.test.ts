@@ -31,6 +31,7 @@ function setup({
     interactables: () => links,
     obstacles: () => obstacles,
     spawnAnchor: () => null,
+    scrollBy: () => 0,
   });
   const wizard = new Wizard({
     clips: createClipLibrary(manifest),
@@ -160,6 +161,7 @@ describe('entrance', () => {
     interactables: () => [],
     obstacles: () => [],
     spawnAnchor: () => anchor,
+    scrollBy: () => 0,
   });
   const size = { width: 96, height: 96 };
   const bounds = { width: 1280, height: 800 };

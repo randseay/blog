@@ -23,6 +23,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     reducedMotion: () => false,
     random: () => 0,
     blocked: () => false,
+    scroll: () => 0,
     ...overrides,
   };
   const wizard = new Wizard({
@@ -41,6 +42,9 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     controlSpeed: 120,
     runSpeed: 240,
     strideSpeed: 60,
+    scrollEdge: 0.25,
+    reach: 40,
+    lightRadius: 22,
   };
   return wizard;
 }
@@ -173,6 +177,16 @@ describe('running', () => {
     expect(wizard.position.x).toBe(520);
   });
 
+  test('never runs slower than steering', () => {
+    const wizard = createWizard();
+    wizard.tuning.runSpeed = 100;
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.running = true;
+    wizard.update(0.5);
+    expect(wizard.position.x).toBe(460);
+  });
+
   test('stops running when control ends', () => {
     const wizard = createWizard();
     wizard.setControlled(true);
@@ -193,6 +207,7 @@ describe('entrance', () => {
         reducedMotion: () => false,
         random: () => 0,
         blocked: () => false,
+        scroll: () => 0,
         ...overrides,
       },
       artScale: 2,
@@ -231,6 +246,54 @@ describe('entrance', () => {
     const wizard = fresh({ reducedMotion: () => true });
     expect(wizard.state).toBe('idle');
     expect(wizard.position).toEqual(entrance.to);
+  });
+});
+
+describe('scrolling', () => {
+  test('scrolls the page instead of walking near the bottom', () => {
+    let scrolled = 0;
+    const wizard = createWizard({
+      scroll: (dy) => {
+        scrolled += dy;
+        return dy;
+      },
+    });
+    wizard.setControlled(true);
+    wizard.intent = { x: 0, y: 1 };
+    // Bottom quarter of a 600px viewport starts at 450; he reaches it at
+    // 120px/s after 1.25s, then the page scrolls instead.
+    for (let i = 0; i < 120; i++) wizard.update(1 / 60);
+    expect(wizard.position.y).toBeCloseTo(452, 0);
+    expect(scrolled).toBeGreaterThan(0);
+  });
+
+  test('walks the rest of the way once the page cannot scroll', () => {
+    const wizard = createWizard({ scroll: () => 0 });
+    wizard.setControlled(true);
+    wizard.intent = { x: 0, y: 1 };
+    // 2s at 120px/s from 300 walks him the full 240px.
+    wizard.update(2);
+    expect(wizard.position.y).toBe(540);
+  });
+
+  test('scrolls up near the top, and never sideways', () => {
+    const scrolls: number[] = [];
+    const wizard = createWizard({
+      scroll: (dy) => {
+        scrolls.push(dy);
+        return dy;
+      },
+    });
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.update(0.5);
+    expect(scrolls).toEqual([]);
+
+    wizard.intent = { x: 0, y: -1 };
+    for (let i = 0; i < 120; i++) wizard.update(1 / 60);
+    expect(scrolls.every((dy) => dy < 0)).toBe(true);
+    // His body's top stops at the edge of the top quarter (150px).
+    expect(wizard.position.y - 64).toBeCloseTo(148, 0);
   });
 });
 

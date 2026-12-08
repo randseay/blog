@@ -23,6 +23,8 @@ export interface PageSource {
   interactables(): readonly Interactable[];
   /** What he stops beside when he arrives, if the page marks something. */
   spawnAnchor(): Rect | null;
+  /** Scrolls the page by up to `dy`; returns how far it actually went. */
+  scrollBy(dy: number): number;
 }
 
 /** Things he can't walk over. Opt more in with `data-wizard-obstacle`. */
@@ -104,6 +106,33 @@ export class DomPageSource implements PageSource {
   interactables() {
     this.#refresh();
     return this.#interactables;
+  }
+
+  /** Sub-pixel scroll requests, carried until they add up to a whole pixel. */
+  #scrollRemainder = 0;
+
+  scrollBy(dy: number) {
+    const root = document.scrollingElement ?? document.documentElement;
+    const atEnd =
+      dy > 0 ? scrollY + innerHeight >= root.scrollHeight - 1 : scrollY <= 0;
+    if (atEnd) {
+      this.#scrollRemainder = 0;
+      return 0;
+    }
+    this.#scrollRemainder += dy;
+    const whole = Math.trunc(this.#scrollRemainder);
+    if (whole === 0) return dy;
+    const before = scrollY;
+    // Instant, so a smooth `scroll-behavior` doesn't lag behind his steps.
+    scrollBy({ top: whole, behavior: 'instant' });
+    const moved = scrollY - before;
+    this.#scrollRemainder -= whole;
+    // At the end of the page: report the shortfall so he walks instead.
+    if (moved !== whole) {
+      this.#scrollRemainder = 0;
+      return moved;
+    }
+    return dy;
   }
 
   spawnAnchor() {

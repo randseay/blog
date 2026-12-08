@@ -39,8 +39,11 @@ export interface Game {
   /** Wizard mode: the keyboard steers him instead of him wandering. */
   setControlled(controlled: boolean): void;
   getTuning(): WizardTuning;
-  /** Live-adjusts how he moves. Used by the dev tuning panel. */
-  setTuning(tuning: WizardTuning): void;
+  /**
+   * Live-adjusts how he moves. Used by the tuning panel. Unknown keys and
+   * non-numbers (from old saved values) are ignored.
+   */
+  setTuning(tuning: Partial<Record<keyof WizardTuning, unknown>>): void;
   /** Replays his entrance, as on a fresh visit. */
   enter(): void;
   /**
@@ -206,7 +209,14 @@ export async function createGame({
     },
     getTuning: () => ({ ...wizard.tuning }),
     setTuning(next) {
-      wizard.tuning = { ...next };
+      const tuning = { ...wizard.tuning };
+      for (const key of Object.keys(tuning) as (keyof WizardTuning)[]) {
+        const value = next[key];
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          tuning[key] = value;
+        }
+      }
+      wizard.tuning = tuning;
     },
     setDarkMode(next) {
       dark = next;
