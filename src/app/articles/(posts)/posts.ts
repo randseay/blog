@@ -1,3 +1,5 @@
+import * as AWizardMovedInContent from '@articles/(posts)/a-wizard-moved-in/content.mdx';
+import AWizardMovedInPost from '@articles/(posts)/a-wizard-moved-in/content.mdx';
 import * as ConnectionCapitalContent from '@articles/(posts)/connection-capital/content.mdx';
 import ConnectionCapitalPost from '@articles/(posts)/connection-capital/content.mdx';
 import * as HowIBuiltMyBlogContent from '@articles/(posts)/how-i-built-my-blog/content.mdx';
@@ -7,6 +9,16 @@ import InfiniteScrollPost from '@articles/(posts)/react-infinite-scroll/content.
 import { infiniteScrollFiles } from '@articles/(posts)/react-infinite-scroll/files';
 
 export const posts = [
+  {
+    title: AWizardMovedInContent?.title,
+    published: AWizardMovedInContent?.published,
+    author: AWizardMovedInContent?.author,
+    link: `/articles/${AWizardMovedInContent?.slug}`,
+    tags: AWizardMovedInContent?.tags.toSorted((a, b) => a.localeCompare(b)),
+    summary: AWizardMovedInContent?.summary,
+    emoji: AWizardMovedInContent?.emoji,
+    content: AWizardMovedInPost,
+  },
   {
     title: HowIBuiltMyBlogContent?.title,
     published: HowIBuiltMyBlogContent?.published,
