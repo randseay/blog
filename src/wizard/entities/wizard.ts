@@ -90,6 +90,8 @@ type WizardState = 'enter' | 'idle' | 'walk' | 'controlled';
 export interface Entrance {
   from: Vec2;
   to: Vec2;
+  /** Seconds he waits off screen first, so he arrives after the page settles. */
+  delay: number;
 }
 
 interface Context {
@@ -112,6 +114,10 @@ const states: States<WizardState, Context> = {
       wizard.play('walk');
     },
     update({ wizard }, step) {
+      if (wizard.restTimer > 0) {
+        wizard.restTimer -= step;
+        return;
+      }
       const target = wizard.target;
       if (!target) return 'idle';
       const next = moveToward(
@@ -258,6 +264,7 @@ export class Wizard implements Entity {
     } else if (walkIn) {
       this.position = walkIn.from;
       this.target = walkIn.to;
+      this.restTimer = walkIn.delay;
     } else {
       this.position = this.#clampToBounds(entrance?.to ?? this.#spawnPoint());
     }
@@ -305,6 +312,7 @@ export class Wizard implements Entity {
     this.position = this.previous = entrance.from;
     this.target = entrance.to;
     this.#machine.transition('enter');
+    this.restTimer = entrance.delay;
   }
 
   /** Hands control to the player, or back to his own wandering. */
@@ -370,9 +378,12 @@ export class Wizard implements Entity {
 
   /** Keeps him on screen after the viewport changes size. */
   constrain() {
+    if (this.target) this.target = this.#clampToBounds(this.target);
+    // He starts the entrance off screen on purpose. The resize observer fires
+    // right as the game starts, and clamping here would yank him on screen.
+    if (this.state === 'enter') return;
     this.position = this.#clampToBounds(this.position);
     this.previous = this.#clampToBounds(this.previous);
-    if (this.target) this.target = this.#clampToBounds(this.target);
   }
 
   update(step: number) {

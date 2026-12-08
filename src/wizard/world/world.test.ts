@@ -168,11 +168,12 @@ describe('entrance', () => {
   const size = { width: 96, height: 96 };
   const bounds = { width: 1280, height: 800 };
 
-  test('stops just right of the anchor, centered on it', () => {
+  test('drops down the middle, level with the anchor', () => {
     const world = new World(page({ x: 16, y: 16, width: 180, height: 40 }));
     expect(world.entrance(bounds, size)).toEqual({
-      from: { x: -48, y: 120 },
-      to: { x: 16 + 180 + 24 + 48, y: 120 },
+      from: { x: 640, y: -24 },
+      to: { x: 640, y: 120 },
+      delay: 1.5,
     });
   });
 
@@ -181,9 +182,9 @@ describe('entrance', () => {
     expect(world.entrance(bounds, size).to.y).toBe(220 + 48);
   });
 
-  test('falls back to the top left without an anchor', () => {
+  test('stops near the top without an anchor', () => {
     expect(new World(page(null)).entrance(bounds, size).to).toEqual({
-      x: 24 + 48,
+      x: 640,
       y: 120,
     });
   });

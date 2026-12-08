@@ -77,7 +77,12 @@ code needed:
 
 - `data-wizard-obstacle` - he can't walk over it (every `img` already is)
 - `data-wizard-ignore` - hides a link or button from him
-- `data-wizard-spawn` - where he arrives on a fresh visit (the header logo)
+- `data-wizard-spawn` - how high he arrives on a fresh visit (level with the
+  header logo, in the middle of the screen)
+- `data-wizard-effect` - an effect he can play on it with the interact key
+  (`spin`, `wave`; images spin by default). Effects live in
+  `src/wizard/world/effects.ts`; wrap text and emoji in `Spinnable` or `Wavable`
+- `data-wizard-label` - the name his prompt uses, for things without good text
 - `data-wizard-target` - set by the wizard on whatever he's next to; styled in
   `globals.css`
 
