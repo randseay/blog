@@ -1,11 +1,12 @@
 import type { Rect } from '../engine/rect';
+import { isEffectName, playEffect, type EffectName } from './effects';
 
 /** What happens when he uses something. */
 export type Interaction =
   /** Links go through the app's router, so it's reported as an event. */
   | { type: 'navigate'; href: string }
   /** Everything else happens right on the page; `verb` names it for prompts. */
-  | { type: 'press'; verb: 'press' | 'spin'; press(): void };
+  | { type: 'press'; verb: 'press' | EffectName; press(): void };
 
 /** Something on the page he can walk up to and use. */
 export interface Interactable {
@@ -38,10 +39,15 @@ const INTERACTABLE_SELECTOR = [
   'button:not(:disabled)',
   '[role="button"]',
   'img',
+  '[data-wizard-effect]',
 ]
   .map((selector) => `${selector}:not(dialog *, [data-wizard-ignore])`)
   .join(', ');
 const SPAWN_SELECTOR = '[data-wizard-spawn]';
+/** Gives anything an effect he can play, like `spin`; see `effects.ts`. */
+const EFFECT_ATTRIBUTE = 'data-wizard-effect';
+/** Overrides the name used in prompts, for things without good text. */
+const LABEL_ATTRIBUTE = 'data-wizard-label';
 /** Set on whatever he's next to; styled in `globals.css`. */
 const TARGET_ATTRIBUTE = 'data-wizard-target';
 
@@ -60,30 +66,21 @@ const isVisible = ({ x, y, width, height }: Rect) =>
   x < innerWidth &&
   y < innerHeight;
 
-/** One full turn around the vertical axis, with a little depth. */
-const SPIN: Keyframe[] = [
-  { transform: 'perspective(800px) rotateY(0turn)' },
-  { transform: 'perspective(800px) rotateY(1turn)' },
-];
-
 function interactionFor(element: HTMLElement): Interaction {
   if (element instanceof HTMLAnchorElement) {
     return { type: 'navigate', href: element.href };
   }
-  if (element instanceof HTMLImageElement) {
+  const named = element.getAttribute(EFFECT_ATTRIBUTE);
+  const effect: EffectName | null = isEffectName(named)
+    ? named
+    : element instanceof HTMLImageElement
+      ? 'spin'
+      : null;
+  if (effect) {
     return {
       type: 'press',
-      verb: 'spin',
-      press: () => {
-        // Mashing the key shouldn't stack spins into a blur.
-        if (element.getAnimations().length > 0) return;
-        // `add` keeps any transform the image already has.
-        element.animate(SPIN, {
-          duration: 900,
-          easing: 'ease-in-out',
-          composite: 'add',
-        });
-      },
+      verb: effect,
+      press: () => playEffect(element, effect),
     };
   }
   return { type: 'press', verb: 'press', press: () => element.click() };
@@ -93,11 +90,12 @@ function interactionFor(element: HTMLElement): Interaction {
 const MAX_LABEL = 32;
 
 /**
- * The accessible name, roughly: aria-label, then alt text, then text, then
- * title, then host.
+ * The accessible name, roughly: an explicit wizard label, aria-label, alt
+ * text, text, title, then host.
  */
 function labelFor(element: HTMLElement): string {
   const name =
+    element.getAttribute(LABEL_ATTRIBUTE) ??
     element.getAttribute('aria-label') ??
     (element instanceof HTMLImageElement ? element.alt || null : null) ??
     (element.textContent?.trim() || null) ??

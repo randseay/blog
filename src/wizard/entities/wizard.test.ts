@@ -199,7 +199,11 @@ describe('running', () => {
 });
 
 describe('entrance', () => {
-  const entrance = { from: { x: -32, y: 200 }, to: { x: 100, y: 200 } };
+  const entrance = {
+    from: { x: 100, y: -24 },
+    to: { x: 100, y: 200 },
+    delay: 1,
+  };
 
   function fresh(overrides: Partial<WizardEnvironment> = {}) {
     return new Wizard({
@@ -227,14 +231,24 @@ describe('entrance', () => {
     expect(wizard.position).toEqual(entrance.from);
     expect(wizard.facing).toBe('front');
 
-    wizard.update(1 / 60);
-    expect(wizard.facing).toBe('right');
+    // Waits off screen for the delay, then walks down toward the camera.
+    for (let i = 0; i < 60; i++) wizard.update(1 / 60);
+    expect(wizard.position).toEqual(entrance.from);
+    wizard.update(1 / 30);
+    expect(wizard.facing).toBe('front');
+    expect(wizard.position.y).toBeGreaterThan(entrance.from.y);
 
     for (let i = 0; i < 60 * 5 && wizard.state === 'enter'; i++) {
       wizard.update(1 / 60);
     }
     expect(wizard.position).toEqual(entrance.to);
     expect(wizard.state).toBe('idle');
+  });
+
+  test('stays off screen through a resize during the entrance', () => {
+    const wizard = fresh();
+    wizard.constrain();
+    expect(wizard.position).toEqual(entrance.from);
   });
 
   test('can replay the entrance later', () => {

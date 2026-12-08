@@ -9,7 +9,7 @@ export default function Header() {
   return (
     // Same width as `PageWrap`, so the nav lines up with the content.
     <div className="mx-auto flex w-full max-w-5xl items-center justify-between p-4">
-      {/* The wizard walks in and stops just right of this. */}
+      {/* The wizard arrives level with this, in the middle of the screen. */}
       <Link href="/" data-wizard-spawn>
         <div className="flex items-center gap-x-2">
           <div className="h-10 w-10 text-blue-400 dark:text-amber-300">

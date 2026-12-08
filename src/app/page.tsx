@@ -10,6 +10,7 @@ import IconButton from '@components/IconButton';
 import { GitHub, LinkedIn } from '@components/Icons';
 import PageWrap from '@components/PageWrap';
 import Prose from '@components/Prose';
+import { Wavable } from '@components/Playful';
 import TaggedWith from '@components/TaggedWith';
 
 function Home() {
@@ -20,7 +21,9 @@ function Home() {
       <PageWrap>
         <div className="flex flex-col items-center gap-16 sm:flex-row">
           <Prose>
-            <h1>👋 Hello!</h1>
+            <h1>
+              Hello! <Wavable label="waving hand">👋</Wavable>
+            </h1>
 
             <p>
               My name is Rand, and I am a husband, father, and frontend

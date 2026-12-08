@@ -113,8 +113,8 @@ body {
   outline-offset: 4px;
 }
 
-/* Soften text links; rounded buttons and tags keep their own shape. */
-a[data-wizard-target]:not([class*='rounded']) {
+/* Soften plain edges; rounded buttons, tags, and images keep their own shape. */
+[data-wizard-target]:not([class*='rounded'], img) {
   border-radius: 2px;
 }
 

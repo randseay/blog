@@ -4,9 +4,14 @@ import { distanceToRect, intersects, type Rect } from '../engine/rect';
 import { vec, clamp } from '../engine/vector';
 import type { Entrance, Wizard, WizardEnvironment } from '../entities/wizard';
 import type { Scene } from '../render/renderer';
+import type { EffectName } from './effects';
 import type { Interactable, PageSource } from './page';
 
-/** Space between him and the spawn anchor when he arrives. */
+/** Seconds after the game loads before he walks in. */
+const ENTRANCE_DELAY = 1.5;
+/** How far above the screen his feet start, in CSS pixels. */
+const ENTRANCE_OFFSET = 24;
+/** Room above his hat when he arrives near the top. */
 const ARRIVAL_GAP = 24;
 
 // A type alias, not an interface, so it satisfies `EventBus`'s record constraint.
@@ -16,7 +21,7 @@ export type WorldEvents = {
   /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
   /** What the interact key would do right now, or null when out of reach. */
-  target: { action: 'open' | 'press' | 'spin'; label: string } | null;
+  target: { action: 'open' | 'press' | EffectName; label: string } | null;
 };
 
 /**
@@ -47,27 +52,24 @@ export class World {
   }
 
   /**
-   * Walks him in from the left edge to just right of the spawn anchor (the
-   * logo), the same spot on every page. Without an anchor he stops near the
-   * top left corner.
+   * After a short delay, walks him down the middle of the screen from above
+   * it, stopping level with the spawn anchor (the logo, the same height on
+   * every page). Without an anchor he stops near the top.
    */
   entrance(
     bounds: { width: number; height: number },
     size: { width: number; height: number },
   ): Entrance {
     const anchor = this.page.spawnAnchor();
-    const half = size.width / 2;
-    const x = anchor
-      ? anchor.x + anchor.width + ARRIVAL_GAP + half
-      : ARRIVAL_GAP + half;
     // Position is his feet, so center his body on the anchor.
     const middle = anchor ? anchor.y + anchor.height / 2 : ARRIVAL_GAP;
     const to = vec(
-      clamp(x, half, Math.max(half, bounds.width - half)),
+      bounds.width / 2,
       // Keep a margin above his hat so he isn't pressed against the top.
       clamp(middle + size.height / 2, size.height + ARRIVAL_GAP, bounds.height),
     );
-    return { from: vec(-half, to.y), to };
+    // Just above the top edge, far enough that his shadow is hidden too.
+    return { from: vec(to.x, -ENTRANCE_OFFSET), to, delay: ENTRANCE_DELAY };
   }
 
   add(entity: Entity) {

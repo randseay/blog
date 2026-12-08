@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { published, tags } from '@articles/(posts)/posts';
+import BackLink from '@components/BackLink';
 import DateTimeStamp from '@components/DateTimeStamp';
 import IconButton from '@components/IconButton';
 import PageWrap from '@components/PageWrap';
@@ -24,6 +25,9 @@ function Articles() {
 
   return (
     <PageWrap>
+      <div className="mb-16 flex">
+        <BackLink href="/">Back Home</BackLink>
+      </div>
       <Prose>
         <h1 className="flex items-center gap-x-4">
           Articles{' '}
