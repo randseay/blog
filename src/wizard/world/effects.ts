@@ -26,6 +26,17 @@ export const EFFECTS = {
     options: { duration: 1200, easing: 'ease-in-out' },
     transformOrigin: '70% 70%',
   },
+  /** Two bounces, the second smaller, like a dropped ball. */
+  bounce: {
+    keyframes: [
+      { transform: 'translateY(0)', easing: 'ease-out' },
+      { transform: 'translateY(-0.6em)', easing: 'ease-in' },
+      { transform: 'translateY(0)', easing: 'ease-out' },
+      { transform: 'translateY(-0.25em)', easing: 'ease-in' },
+      { transform: 'translateY(0)' },
+    ],
+    options: { duration: 700 },
+  },
 } satisfies Record<
   string,
   {

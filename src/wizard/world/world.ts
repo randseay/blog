@@ -7,8 +7,6 @@ import type { Scene } from '../render/renderer';
 import type { EffectName } from './effects';
 import type { Interactable, PageSource } from './page';
 
-/** Seconds after the game loads before he walks in. */
-const ENTRANCE_DELAY = 1.5;
 /** How far above the screen his feet start, in CSS pixels. */
 const ENTRANCE_OFFSET = 24;
 /** Room above his hat when he arrives near the top. */
@@ -69,7 +67,7 @@ export class World {
       clamp(middle + size.height / 2, size.height + ARRIVAL_GAP, bounds.height),
     );
     // Just above the top edge, far enough that his shadow is hidden too.
-    return { from: vec(to.x, -ENTRANCE_OFFSET), to, delay: ENTRANCE_DELAY };
+    return { from: vec(to.x, -ENTRANCE_OFFSET), to };
   }
 
   add(entity: Entity) {

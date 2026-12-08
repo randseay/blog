@@ -74,6 +74,14 @@ const SLIDERS: {
     step: 1,
     format: (value) => `${value} art px`,
   },
+  {
+    key: 'entranceDelay',
+    label: 'Entrance delay',
+    min: 0,
+    max: 3,
+    step: 0.25,
+    format: (value) => `${value}s`,
+  },
 ];
 
 /**

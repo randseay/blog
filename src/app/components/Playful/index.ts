@@ -1,1 +1,1 @@
-export { Spinnable, Wavable } from './Playful';
+export { Bounceable, Spinnable, Wavable } from './Playful';

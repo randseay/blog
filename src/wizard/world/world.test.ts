@@ -173,7 +173,6 @@ describe('entrance', () => {
     expect(world.entrance(bounds, size)).toEqual({
       from: { x: 640, y: -24 },
       to: { x: 640, y: 120 },
-      delay: 1.5,
     });
   });
 

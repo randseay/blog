@@ -26,6 +26,8 @@ export interface WizardTuning {
   reach: number;
   /** Staff light radius, in art pixels. */
   lightRadius: number;
+  /** Seconds he waits off screen before walking in, so the page settles. */
+  entranceDelay: number;
 }
 
 export const DEFAULT_TUNING: Readonly<WizardTuning> = {
@@ -36,6 +38,7 @@ export const DEFAULT_TUNING: Readonly<WizardTuning> = {
   scrollEdge: 0.25,
   reach: 40,
   lightRadius: 22,
+  entranceDelay: 1,
 };
 
 /**
@@ -90,8 +93,6 @@ type WizardState = 'enter' | 'idle' | 'walk' | 'controlled';
 export interface Entrance {
   from: Vec2;
   to: Vec2;
-  /** Seconds he waits off screen first, so he arrives after the page settles. */
-  delay: number;
 }
 
 interface Context {
@@ -114,10 +115,9 @@ const states: States<WizardState, Context> = {
       wizard.play('walk');
     },
     update({ wizard }, step) {
-      if (wizard.restTimer > 0) {
-        wizard.restTimer -= step;
-        return;
-      }
+      // Read live, so a saved tuning value applies to the first entrance too.
+      wizard.restTimer += step;
+      if (wizard.restTimer < wizard.tuning.entranceDelay) return;
       const target = wizard.target;
       if (!target) return 'idle';
       const next = moveToward(
@@ -264,7 +264,7 @@ export class Wizard implements Entity {
     } else if (walkIn) {
       this.position = walkIn.from;
       this.target = walkIn.to;
-      this.restTimer = walkIn.delay;
+      this.restTimer = 0;
     } else {
       this.position = this.#clampToBounds(entrance?.to ?? this.#spawnPoint());
     }
@@ -312,7 +312,7 @@ export class Wizard implements Entity {
     this.position = this.previous = entrance.from;
     this.target = entrance.to;
     this.#machine.transition('enter');
-    this.restTimer = entrance.delay;
+    this.restTimer = 0;
   }
 
   /** Hands control to the player, or back to his own wandering. */

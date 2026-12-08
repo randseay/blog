@@ -7,5 +7,13 @@
   "sortTailwindcss": {
     "stylesheet": "./src/app/globals.css"
   },
-  "ignorePatterns": ["AGENTS.md"]
+  "ignorePatterns": ["AGENTS.md"],
+  "overrides": [
+    {
+      "files": ["*.mdx"],
+      "options": {
+        "proseWrap": "preserve"
+      }
+    }
+  ]
 }

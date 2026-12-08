@@ -10,7 +10,7 @@ import IconButton from '@components/IconButton';
 import { GitHub, LinkedIn } from '@components/Icons';
 import PageWrap from '@components/PageWrap';
 import Prose from '@components/Prose';
-import { Wavable } from '@components/Playful';
+import { Bounceable, Wavable } from '@components/Playful';
 import TaggedWith from '@components/TaggedWith';
 
 function Home() {
@@ -85,7 +85,8 @@ function Home() {
             My wife and I and our four kids are in the greater Portland area,
             and love the Pacific Northwest. I enjoy woodworking, cooking,
             playing guitar, backpacking, disc golf, video games, and playing
-            basketball and soccer.
+            basketball <Bounceable label="basketball">🏀</Bounceable> and soccer{' '}
+            <Bounceable label="soccer ball">⚽</Bounceable>.
           </p>
           <div className="not-prose inline-flex">
             <ButtonLink href="/about">
