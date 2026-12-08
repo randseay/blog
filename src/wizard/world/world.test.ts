@@ -4,7 +4,7 @@ import { createClipLibrary } from '../assets/clips';
 import type { SpriteManifest } from '../assets/types';
 import { Wizard } from '../entities/wizard';
 import type { Rect } from '../engine/rect';
-import type { PageLink, PageSource } from './page';
+import type { Interactable, PageSource } from './page';
 import { World } from './world';
 
 const frame = {
@@ -24,11 +24,11 @@ function setup({
   links = [],
   obstacles = [],
 }: {
-  links?: PageLink[];
+  links?: Interactable[];
   obstacles?: Rect[];
 } = {}) {
   const world = new World({
-    links: () => links,
+    interactables: () => links,
     obstacles: () => obstacles,
     spawnAnchor: () => null,
   });
@@ -53,8 +53,8 @@ function setup({
 
 function fakeLink(href: string, x: number, y: number) {
   const calls: boolean[] = [];
-  const link: PageLink = {
-    href,
+  const link: Interactable = {
+    interaction: { type: 'navigate', href },
     rects: [{ x, y, width: 40, height: 16 }],
     highlight: (on) => calls.push(on),
   };
@@ -111,6 +111,24 @@ describe('World', () => {
     expect(opened).toEqual(['/near']);
   });
 
+  test('presses buttons directly', () => {
+    let presses = 0;
+    const button: Interactable = {
+      rects: [{ x: 420, y: 260, width: 40, height: 16 }],
+      interaction: { type: 'press', press: () => presses++ },
+      highlight: () => {},
+    };
+    const { world, wizard } = setup({ links: [button] });
+    const opened: string[] = [];
+    world.events.on('navigate', ({ href }) => opened.push(href));
+
+    wizard.setControlled(true);
+    world.update(1 / 60);
+    world.interact();
+    expect(presses).toBe(1);
+    expect(opened).toEqual([]);
+  });
+
   test('page obstacles block him', () => {
     const { world, wizard } = setup({
       obstacles: [{ x: 430, y: 0, width: 50, height: 600 }],
@@ -124,7 +142,7 @@ describe('World', () => {
 
 describe('entrance', () => {
   const page = (anchor: Rect | null): PageSource => ({
-    links: () => [],
+    interactables: () => [],
     obstacles: () => [],
     spawnAnchor: () => anchor,
   });

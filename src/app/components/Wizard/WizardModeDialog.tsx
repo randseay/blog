@@ -56,8 +56,8 @@ export default function WizardModeDialog({
         Move with <kbd className="font-mono font-semibold">WASD</kbd> or the{' '}
         <kbd className="font-mono font-semibold">arrow keys</kbd>, and hold{' '}
         <kbd className="font-mono font-semibold">Shift</kbd> to run. Press{' '}
-        <kbd className="font-mono font-semibold">E</kbd> to open a highlighted
-        link, <kbd className="font-mono font-semibold">Esc</kbd> to exit.
+        <kbd className="font-mono font-semibold">E</kbd> to use whatever&apos;s
+        highlighted, <kbd className="font-mono font-semibold">Esc</kbd> to exit.
       </p>
       {children}
     </dialog>
