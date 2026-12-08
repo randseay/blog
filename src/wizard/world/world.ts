@@ -59,10 +59,13 @@ export class World {
     this.#updateTarget();
   }
 
-  draw(alpha: number, ambient: number): Scene {
+  draw(
+    alpha: number,
+    lighting: Pick<Scene, 'ambient' | 'shadowOpacity'>,
+  ): Scene {
     const scene: SceneBuilder = { sprites: [], lights: [] };
     for (const entity of this.#entities) entity.draw(alpha, scene);
-    return { ...scene, ambient };
+    return { ...scene, ...lighting };
   }
 
   /** The interact key: opens the link he's next to, if any. */

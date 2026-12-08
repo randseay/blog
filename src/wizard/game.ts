@@ -17,8 +17,11 @@ const manifest: SpriteManifest = manifestJson;
 
 /** CSS pixels per art pixel. */
 const ART_SCALE = 3;
-/** How lit the wizard is in dark mode away from his staff. */
-const DARK_AMBIENT = 0.55;
+/** Lighting per theme. Shadows need more weight to read on a dark page. */
+const LIGHTING = {
+  light: { ambient: 1, shadowOpacity: 0.22 },
+  dark: { ambient: 0.55, shadowOpacity: 0.5 },
+} as const;
 
 export type { WorldEvents as GameEvents };
 
@@ -117,7 +120,7 @@ export async function createGame({
       world.update(step);
     },
     render: (alpha) => {
-      renderer.render(world.draw(alpha, dark ? DARK_AMBIENT : 1));
+      renderer.render(world.draw(alpha, dark ? LIGHTING.dark : LIGHTING.light));
     },
   });
 

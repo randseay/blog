@@ -4,7 +4,12 @@ import { createClipLibrary } from '../assets/clips';
 import type { SpriteManifest } from '../assets/types';
 import { Wizard, facingFor, type WizardEnvironment } from './wizard';
 
-const frame = { x: 0, y: 0, staffTip: { x: 8, y: 4 } };
+const frame = {
+  x: 0,
+  y: 0,
+  staffTip: { x: 8, y: 4 },
+  ground: { x: 16, y: 32 },
+};
 const manifest: SpriteManifest = {
   image: '',
   frameWidth: 32,

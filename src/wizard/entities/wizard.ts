@@ -25,6 +25,8 @@ const STROLL_ATTEMPTS = 8;
 /** The part of him that collides: his feet, in art pixels. */
 const FEET_WIDTH = 14;
 const FEET_HEIGHT = 4;
+/** Ground shadow under him, in art pixels. */
+const SHADOW = { width: 18, height: 5 };
 
 export interface WorldBounds {
   width: number;
@@ -290,7 +292,7 @@ export class Wizard implements Entity {
     const frame = this.#animation.frame;
 
     return {
-      sprite: { frame, position: topLeft },
+      sprite: { frame, position: topLeft, shadow: SHADOW },
       light: {
         center: vec(
           topLeft.x + frame.staffTip.x * this.#artScale,
