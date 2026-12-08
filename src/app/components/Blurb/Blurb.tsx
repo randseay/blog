@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { Wavable } from '@components/Playful';
 import Prose from '@components/Prose';
 
 export default function Blurb() {
@@ -19,8 +20,9 @@ export default function Blurb() {
       <Prose>
         <h3>Written by Rand Seay</h3>
         <p>
-          👋 Hi! I&apos;m a husband, father, and frontend engineer. I love
-          collaborating in the space where engineering meets design. Learn more{' '}
+          <Wavable label="waving hand">👋</Wavable> Hi! I&apos;m a husband,
+          father, and frontend engineer. I love collaborating in the space where
+          engineering meets design. Learn more{' '}
           <Link href="/about">about me</Link>.
         </p>
       </Prose>

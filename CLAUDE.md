@@ -82,9 +82,9 @@ code needed:
 - `data-wizard-spawn` - how high he arrives on a fresh visit (level with the
   header logo, in the middle of the screen)
 - `data-wizard-effect` - an effect he can play on it with the interact key
-  (`spin`, `wave`, `bounce`; images spin by default). Effects live in
-  `src/wizard/world/effects.ts`; wrap text and emoji in `Spinnable`, `Wavable`,
-  or `Bounceable`
+  (`spin`, `wave`, `bounce`, `wiggle`, `rotate`, `throw`; images spin by
+  default). Effects live in `src/wizard/world/effects.ts`; wrap text and emoji
+  in `Spinnable`, `Wavable`, or `Bounceable`
 - `data-wizard-label` - the name his prompt uses, for things without good text
 - `data-wizard-target` - set by the wizard on whatever he's next to; styled in
   `globals.css`

@@ -11,7 +11,7 @@ import { GitHub, LinkedIn } from '@components/Icons';
 import PageWrap from '@components/PageWrap';
 import PostEmoji from '@components/PostEmoji';
 import Prose from '@components/Prose';
-import { Bounceable, Wavable } from '@components/Playful';
+import { Bounceable, Playful, Wavable } from '@components/Playful';
 import TaggedWith from '@components/TaggedWith';
 
 function Home() {
@@ -84,9 +84,28 @@ function Home() {
 
           <p>
             My wife and I and our four kids are in the greater Portland area,
-            and love the Pacific Northwest. I enjoy woodworking, cooking,
-            playing guitar, backpacking, disc golf, video games, and playing
-            basketball <Bounceable label="basketball">🏀</Bounceable> and soccer{' '}
+            and love the Pacific Northwest. I enjoy woodworking, cooking{' '}
+            <Playful effect="spin" label="frying pan">
+              🍳
+            </Playful>
+            , playing guitar{' '}
+            <Playful effect="wiggle" label="guitar">
+              🎸
+            </Playful>
+            , backpacking{' '}
+            <Playful effect="bounce" label="backpack">
+              🎒
+            </Playful>
+            , disc golf{' '}
+            <Playful effect="throw" label="flying disc">
+              🥏
+            </Playful>
+            , video games{' '}
+            <Playful effect="wiggle" label="game controller">
+              🎮
+            </Playful>
+            , and playing basketball{' '}
+            <Bounceable label="basketball">🏀</Bounceable> and soccer{' '}
             <Bounceable label="soccer ball">⚽</Bounceable>.
           </p>
           <div className="not-prose inline-flex">
