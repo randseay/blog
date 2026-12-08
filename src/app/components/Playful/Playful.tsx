@@ -31,6 +31,11 @@ export function Spinnable(props: PlayfulProps) {
   return <Playful effect="spin" {...props} />;
 }
 
+/** He bounces it like a ball. */
+export function Bounceable(props: PlayfulProps) {
+  return <Playful effect="bounce" {...props} />;
+}
+
 /** He makes it wave, rocking from the bottom. */
 export function Wavable(props: PlayfulProps) {
   return <Playful effect="wave" {...props} />;

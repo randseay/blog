@@ -63,7 +63,9 @@ and extracts unique tags.
 - Tailwind utility classes for all styling; dark mode via class strategy with
   `next-themes`
 - oxfmt for formatting (single quotes, 80-char width, prose wrap always) with
-  built-in Tailwind class sorting; config in `.oxfmtrc.json`
+  built-in Tailwind class sorting; config in `.oxfmtrc.json`. MDX preserves line
+  breaks instead: never start a line of MDX prose with a JSX tag, or the
+  formatter (and MDX) splits the paragraph there
 - oxlint for linting with `react`, `typescript`, `nextjs`, `jsx-a11y`, `import`
   plugins
 - Some posts include interactive Sandpack code editors (`Editor` component)
@@ -80,8 +82,9 @@ code needed:
 - `data-wizard-spawn` - how high he arrives on a fresh visit (level with the
   header logo, in the middle of the screen)
 - `data-wizard-effect` - an effect he can play on it with the interact key
-  (`spin`, `wave`; images spin by default). Effects live in
-  `src/wizard/world/effects.ts`; wrap text and emoji in `Spinnable` or `Wavable`
+  (`spin`, `wave`, `bounce`; images spin by default). Effects live in
+  `src/wizard/world/effects.ts`; wrap text and emoji in `Spinnable`, `Wavable`,
+  or `Bounceable`
 - `data-wizard-label` - the name his prompt uses, for things without good text
 - `data-wizard-target` - set by the wizard on whatever he's next to; styled in
   `globals.css`

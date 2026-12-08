@@ -47,6 +47,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     scrollEdge: 0.25,
     reach: 40,
     lightRadius: 22,
+    entranceDelay: 1,
   };
   return wizard;
 }
@@ -202,7 +203,6 @@ describe('entrance', () => {
   const entrance = {
     from: { x: 100, y: -24 },
     to: { x: 100, y: 200 },
-    delay: 1,
   };
 
   function fresh(overrides: Partial<WizardEnvironment> = {}) {
@@ -231,8 +231,8 @@ describe('entrance', () => {
     expect(wizard.position).toEqual(entrance.from);
     expect(wizard.facing).toBe('front');
 
-    // Waits off screen for the delay, then walks down toward the camera.
-    for (let i = 0; i < 60; i++) wizard.update(1 / 60);
+    // Waits off screen for the 1s delay, then walks down toward the camera.
+    for (let i = 0; i < 59; i++) wizard.update(1 / 60);
     expect(wizard.position).toEqual(entrance.from);
     wizard.update(1 / 30);
     expect(wizard.facing).toBe('front');
@@ -256,6 +256,13 @@ describe('entrance', () => {
     wizard.walkIn(entrance);
     expect(wizard.state).toBe('enter');
     expect(wizard.position).toEqual(entrance.from);
+  });
+
+  test('picks up a delay change made mid-wait', () => {
+    const wizard = fresh();
+    wizard.tuning.entranceDelay = 0.25;
+    wizard.update(0.3);
+    expect(wizard.position.y).toBeGreaterThan(entrance.from.y);
   });
 
   test('just appears with reduced motion', () => {
