@@ -34,6 +34,8 @@ export interface Game {
   getTuning(): WizardTuning;
   /** Live-adjusts how he moves. Used by the dev tuning panel. */
   setTuning(tuning: WizardTuning): void;
+  /** Replays his entrance, as on a fresh visit. */
+  enter(): void;
   destroy(): void;
 }
 
@@ -62,6 +64,14 @@ export async function createGame({
 
   const page = new DomPageSource();
   const world = new World(page);
+  const entrance = () =>
+    world.entrance(
+      { width: canvas.clientWidth, height: canvas.clientHeight },
+      {
+        width: manifest.frameWidth * ART_SCALE,
+        height: manifest.frameHeight * ART_SCALE,
+      },
+    );
 
   const wizard = new Wizard({
     clips: createClipLibrary(manifest),
@@ -77,6 +87,7 @@ export async function createGame({
     frameWidth: manifest.frameWidth,
     frameHeight: manifest.frameHeight,
     snapshot: loadSnapshot(sessionStorage),
+    entrance: entrance(),
     lightOn: dark,
   });
   world.setWizard(wizard);
@@ -152,6 +163,7 @@ export async function createGame({
 
   return {
     events: world.events,
+    enter: () => wizard.walkIn(entrance()),
     getTuning: () => ({ ...wizard.tuning }),
     setTuning(next) {
       wizard.tuning = { ...next };

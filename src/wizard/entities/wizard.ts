@@ -70,7 +70,13 @@ export interface WizardSnapshot {
   facing: Direction;
 }
 
-type WizardState = 'idle' | 'walk' | 'controlled';
+type WizardState = 'enter' | 'idle' | 'walk' | 'controlled';
+
+/** Walking on screen from off the edge, for a fresh visit. */
+export interface Entrance {
+  from: Vec2;
+  to: Vec2;
+}
 
 interface Context {
   wizard: Wizard;
@@ -86,6 +92,27 @@ export function facingFor(delta: Vec2, fallback: Direction): Direction {
 }
 
 const states: States<WizardState, Context> = {
+  // Ignores bounds and obstacles: he starts off screen and walks a set path.
+  enter: {
+    enter({ wizard }) {
+      wizard.play('walk');
+    },
+    update({ wizard }, step) {
+      const target = wizard.target;
+      if (!target) return 'idle';
+      const next = moveToward(
+        wizard.position,
+        target,
+        wizard.tuning.walkSpeed * step,
+      );
+      wizard.face(facingFor(sub(next, wizard.position), wizard.facing));
+      wizard.position = next;
+      if (next.x === target.x && next.y === target.y) {
+        wizard.target = null;
+        return 'idle';
+      }
+    },
+  },
   idle: {
     enter({ wizard, environment }) {
       wizard.play('idle');
@@ -189,6 +216,8 @@ export class Wizard implements Entity {
     frameWidth: number;
     frameHeight: number;
     snapshot: WizardSnapshot | null;
+    /** Used when there's no snapshot, i.e. the first page of a visit. */
+    entrance: Entrance | null;
     lightOn: boolean;
   }) {
     this.#clips = options.clips;
@@ -197,16 +226,27 @@ export class Wizard implements Entity {
     this.#frameWidth = options.frameWidth;
     this.#frameHeight = options.frameHeight;
 
-    const { snapshot } = options;
+    const { snapshot, entrance } = options;
+    // With reduced motion he's simply already there.
+    const walkIn =
+      !snapshot && entrance && !this.#environment.reducedMotion()
+        ? entrance
+        : null;
+
     this.facing = snapshot?.facing ?? 'front';
-    this.position = this.#clampToBounds(
-      snapshot ? vec(snapshot.x, snapshot.y) : this.#spawnPoint(),
-    );
+    if (snapshot) {
+      this.position = this.#clampToBounds(vec(snapshot.x, snapshot.y));
+    } else if (walkIn) {
+      this.position = walkIn.from;
+      this.target = walkIn.to;
+    } else {
+      this.position = this.#clampToBounds(entrance?.to ?? this.#spawnPoint());
+    }
     this.previous = this.position;
     this.#light = this.#lightTarget = options.lightOn ? 1 : 0;
 
     this.#animation = new AnimationPlayer(this.#clips('idle', this.facing));
-    this.#machine = new StateMachine(states, 'idle', {
+    this.#machine = new StateMachine(states, walkIn ? 'enter' : 'idle', {
       wizard: this,
       environment: this.#environment,
     });
@@ -233,6 +273,19 @@ export class Wizard implements Entity {
     if (direction === this.facing) return;
     this.facing = direction;
     this.#animation.play(this.#clips(this.#action, direction));
+  }
+
+  /** Replays the entrance from wherever he is. */
+  walkIn(entrance: Entrance) {
+    if (this.#environment.reducedMotion()) {
+      this.position = this.previous = this.#clampToBounds(entrance.to);
+      this.target = null;
+      this.#machine.transition('idle');
+      return;
+    }
+    this.position = this.previous = entrance.from;
+    this.target = entrance.to;
+    this.#machine.transition('enter');
   }
 
   /** Hands control to the player, or back to his own wandering. */

@@ -17,7 +17,7 @@ const TUNING_OPEN_KEY = 'wizard:tuning-open';
 declare global {
   interface Window {
     /** Console easter egg. */
-    wizard?: { tune(open?: boolean): string };
+    wizard?: { tune(open?: boolean): string; enter(): string };
   }
 }
 
@@ -43,6 +43,13 @@ export default function Wizard() {
       localStorage.getItem(TUNING_OPEN_KEY) === 'true',
   );
 
+  const darkRef = useRef(false);
+  const controllingRef = useRef(false);
+  const { controlling, setControlling, setReady } = useWizard();
+  const { resolvedTheme } = useTheme();
+  const router = useRouter();
+  const dark = resolvedTheme === 'dark';
+
   useEffect(() => {
     window.wizard = {
       tune(open = true) {
@@ -52,17 +59,19 @@ export default function Wizard() {
           ? 'Tuning panel open. wizard.tune(false) hides it.'
           : 'Tuning panel hidden.';
       },
+      enter() {
+        const game = gameRef.current;
+        if (!game) return 'The wizard is still loading.';
+        // Leave wizard mode first, or the entrance would end in your hands.
+        setControlling(false);
+        game.enter();
+        return 'Here he comes.';
+      },
     };
     return () => {
       delete window.wizard;
     };
-  }, []);
-  const darkRef = useRef(false);
-  const controllingRef = useRef(false);
-  const { controlling, setControlling, setReady } = useWizard();
-  const { resolvedTheme } = useTheme();
-  const router = useRouter();
-  const dark = resolvedTheme === 'dark';
+  }, [setControlling]);
 
   useEffect(() => {
     darkRef.current = dark;

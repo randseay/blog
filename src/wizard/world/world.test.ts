@@ -4,7 +4,7 @@ import { createClipLibrary } from '../assets/clips';
 import type { SpriteManifest } from '../assets/types';
 import { Wizard } from '../entities/wizard';
 import type { Rect } from '../engine/rect';
-import type { PageLink } from './page';
+import type { PageLink, PageSource } from './page';
 import { World } from './world';
 
 const frame = {
@@ -27,7 +27,11 @@ function setup({
   links?: PageLink[];
   obstacles?: Rect[];
 } = {}) {
-  const world = new World({ links: () => links, obstacles: () => obstacles });
+  const world = new World({
+    links: () => links,
+    obstacles: () => obstacles,
+    spawnAnchor: () => null,
+  });
   const wizard = new Wizard({
     clips: createClipLibrary(manifest),
     environment: world.environment({
@@ -40,6 +44,7 @@ function setup({
     frameHeight: 32,
     // Body center is 32px above the feet: (400, 268).
     snapshot: { x: 400, y: 300, facing: 'front' },
+    entrance: null,
     lightOn: false,
   });
   world.setWizard(wizard);
@@ -114,5 +119,35 @@ describe('World', () => {
     wizard.intent = { x: 1, y: 0 };
     for (let i = 0; i < 60; i++) world.update(1 / 60);
     expect(wizard.position.x).toBeLessThanOrEqual(430 - 14);
+  });
+});
+
+describe('entrance', () => {
+  const page = (anchor: Rect | null): PageSource => ({
+    links: () => [],
+    obstacles: () => [],
+    spawnAnchor: () => anchor,
+  });
+  const size = { width: 96, height: 96 };
+  const bounds = { width: 1280, height: 800 };
+
+  test('stops just right of the anchor, centered on it', () => {
+    const world = new World(page({ x: 16, y: 16, width: 180, height: 40 }));
+    expect(world.entrance(bounds, size)).toEqual({
+      from: { x: -48, y: 120 },
+      to: { x: 16 + 180 + 24 + 48, y: 120 },
+    });
+  });
+
+  test('centers lower anchors vertically', () => {
+    const world = new World(page({ x: 16, y: 200, width: 40, height: 40 }));
+    expect(world.entrance(bounds, size).to.y).toBe(220 + 48);
+  });
+
+  test('falls back to the top left without an anchor', () => {
+    expect(new World(page(null)).entrance(bounds, size).to).toEqual({
+      x: 24 + 48,
+      y: 120,
+    });
   });
 });

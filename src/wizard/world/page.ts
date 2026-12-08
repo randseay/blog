@@ -12,11 +12,14 @@ export interface PageLink {
 export interface PageSource {
   obstacles(): readonly Rect[];
   links(): readonly PageLink[];
+  /** What he stops beside when he arrives, if the page marks something. */
+  spawnAnchor(): Rect | null;
 }
 
 /** Things he can't walk over. Opt more in with `data-wizard-obstacle`. */
 const OBSTACLE_SELECTOR = 'img, [data-wizard-obstacle]';
 const LINK_SELECTOR = 'a[href]';
+const SPAWN_SELECTOR = '[data-wizard-spawn]';
 /** Set on the link he's next to; styled in `globals.css`. */
 const TARGET_ATTRIBUTE = 'data-wizard-target';
 
@@ -68,6 +71,11 @@ export class DomPageSource implements PageSource {
   links() {
     this.#refresh();
     return this.#links;
+  }
+
+  spawnAnchor() {
+    const anchor = document.querySelector(SPAWN_SELECTOR);
+    return anchor ? toRect(anchor.getBoundingClientRect()) : null;
   }
 
   destroy() {
