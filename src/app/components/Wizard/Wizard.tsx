@@ -36,7 +36,6 @@ function whenIdle(callback: () => void) {
 export default function Wizard() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
-  const [game, setGame] = useState<Game | null>(null);
   const [target, setTarget] = useState<GameEvents['target']>(null);
   // Remembered so a tuning session survives reloads. Only read on the client;
   // the panel can't render before the game loads, so hydration still matches.
@@ -48,7 +47,7 @@ export default function Wizard() {
 
   const darkRef = useRef(false);
   const controllingRef = useRef(false);
-  const { controlling, setControlling, setReady } = useWizard();
+  const { controlling, setControlling, setReady, game, setGame } = useWizard();
   const { resolvedTheme } = useTheme();
   const router = useRouter();
   const dark = resolvedTheme === 'dark';
@@ -132,7 +131,7 @@ export default function Wizard() {
       setGame(null);
       setReady(false);
     };
-  }, [router, setReady, setControlling]);
+  }, [router, setReady, setControlling, setGame]);
 
   const tuningPanel =
     tuningOpen && game ? (

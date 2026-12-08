@@ -1,3 +1,3 @@
 export { default } from './Wizard';
 export { default as WizardModeButton } from './WizardModeButton';
-export { WizardProvider } from './WizardProvider';
+export { useWizard, WizardProvider } from './WizardProvider';
