@@ -9,6 +9,7 @@ import BackLink from '@components/BackLink';
 import DateTimeStamp from '@components/DateTimeStamp';
 import IconButton from '@components/IconButton';
 import PageWrap from '@components/PageWrap';
+import PostEmoji from '@components/PostEmoji';
 import Prose from '@components/Prose';
 import Tag from '@components/Tag';
 import TaggedWith from '@components/TaggedWith';
@@ -57,7 +58,10 @@ function Articles() {
                     href={post.link}
                   >
                     {post.title}
-                  </Link>
+                  </Link>{' '}
+                  <span className="text-2xl sm:text-3xl">
+                    <PostEmoji emoji={post.emoji} />
+                  </span>
                 </span>
                 <span className="flex flex-col items-start gap-x-4 gap-y-2 sm:flex-row sm:items-center">
                   <DateTimeStamp date={post.published} />

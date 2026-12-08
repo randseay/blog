@@ -10,7 +10,7 @@ interface PlayfulProps {
  * Wraps anything so the wizard can play an effect on it with the interact key.
  * Inline-block so text and emoji can move; transforms skip plain inline boxes.
  */
-function Playful({
+export function Playful({
   effect,
   label,
   children,
