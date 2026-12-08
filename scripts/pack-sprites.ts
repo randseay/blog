@@ -102,6 +102,41 @@ function findStaffTip(
   return { x: sumX / count + 0.5, y: sumY / count + 0.5 };
 }
 
+/** Rows at the bottom of the sprite that count as "feet". */
+const GROUND_ROWS = 3;
+
+/**
+ * Average x of the opaque pixels in the bottom rows, so a thin staff touching
+ * the ground barely moves it, and the bottom edge of the sprite.
+ */
+function findGround(
+  { pixels, width, height }: DecodedFrame,
+  file: string,
+): SpriteFrame['ground'] {
+  let bottom = -1;
+  for (let y = height - 1; y >= 0 && bottom < 0; y--) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] > 0) {
+        bottom = y;
+        break;
+      }
+    }
+  }
+  if (bottom < 0) throw new Error(`${file} is empty`);
+
+  let sumX = 0;
+  let count = 0;
+  for (let y = Math.max(0, bottom - GROUND_ROWS + 1); y <= bottom; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] > 0) {
+        sumX += x;
+        count++;
+      }
+    }
+  }
+  return { x: sumX / count + 0.5, y: bottom + 1 };
+}
+
 /** Pixel art should be fully opaque or fully transparent. */
 function warnOnPartialAlpha({ pixels }: DecodedFrame, file: string) {
   let partial = 0;
@@ -150,7 +185,12 @@ async function main() {
       const x = column * frameSize.width;
       const y = row * frameSize.height;
       composites.push({ input: source.file, left: x, top: y });
-      frames.push({ x, y, staffTip: findStaffTip(decoded, source.file) });
+      frames.push({
+        x,
+        y,
+        staffTip: findStaffTip(decoded, source.file),
+        ground: findGround(decoded, source.file),
+      });
     }
 
     manifest.clips[clip] = frames;

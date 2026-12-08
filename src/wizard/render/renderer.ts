@@ -5,6 +5,11 @@ export interface SpriteDraw {
   frame: SpriteFrame;
   /** Top-left corner in CSS pixels. */
   position: Vec2;
+  /**
+   * A soft ellipse centered on the frame's `ground` point, in art pixels. Kept
+   * on the sprite so it snaps to the same pixel grid.
+   */
+  shadow?: { width: number; height: number };
 }
 
 export interface LightDraw {
@@ -25,6 +30,8 @@ export interface Scene {
    * mode. Sprites outside a light's reach are dimmed by this much.
    */
   ambient: number;
+  /** Ground shadow opacity, 0 to 1. Dark backgrounds need a stronger one. */
+  shadowOpacity: number;
 }
 
 export interface Viewport {

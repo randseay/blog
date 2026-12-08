@@ -44,6 +44,7 @@ export class Canvas2DRenderer implements Renderer {
   #viewport: Viewport = { width: 0, height: 0, pixelRatio: 1 };
   #sprite: ReturnType<typeof createBuffer>;
   #glow: { key: string; canvas: HTMLCanvasElement } | null = null;
+  #shadow: { key: string; canvas: HTMLCanvasElement } | null = null;
 
   constructor({
     canvas,
@@ -82,6 +83,10 @@ export class Canvas2DRenderer implements Renderer {
 
     for (const light of scene.lights) {
       if (light.intensity > 0) this.#drawGlow(light);
+    }
+    // Every shadow goes down before any sprite, so none lands on a character.
+    for (const sprite of scene.sprites) {
+      if (sprite.shadow) this.#drawShadow(sprite, scene.shadowOpacity);
     }
     for (const sprite of scene.sprites) {
       this.#drawSprite(sprite, scene);
@@ -138,6 +143,44 @@ export class Canvas2DRenderer implements Renderer {
     context.putImageData(image, 0, 0);
 
     this.#glow = { key, canvas };
+    return canvas;
+  }
+
+  #drawShadow({ frame, position, shadow }: SpriteDraw, opacity: number) {
+    if (!shadow) return;
+    const { width, height } = shadow;
+    const pixelSize = this.#pixelSize;
+    // Same origin as the sprite, offset in whole art pixels, so they share a grid.
+    const left = Math.round(frame.ground.x - width / 2);
+    const top = Math.round(frame.ground.y - height / 2);
+    this.#context.drawImage(
+      this.#shadowBuffer(width, height, opacity),
+      this.#toDevice(position.x) + left * pixelSize,
+      this.#toDevice(position.y) + top * pixelSize,
+      width * pixelSize,
+      height * pixelSize,
+    );
+  }
+
+  /** A black pixel ellipse, rebuilt only when its size or opacity changes. */
+  #shadowBuffer(width: number, height: number, opacity: number) {
+    const key = `${width}x${height}@${opacity}`;
+    if (this.#shadow?.key === key) return this.#shadow.canvas;
+
+    const { canvas, context } = createBuffer(width, height);
+    const image = context.createImageData(width, height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const dx = (x + 0.5 - width / 2) / (width / 2);
+        const dy = (y + 0.5 - height / 2) / (height / 2);
+        if (dx * dx + dy * dy > 1) continue;
+        const i = (y * width + x) * 4;
+        image.data[i + 3] = Math.round(255 * opacity);
+      }
+    }
+    context.putImageData(image, 0, 0);
+
+    this.#shadow = { key, canvas };
     return canvas;
   }
 
