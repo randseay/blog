@@ -135,10 +135,19 @@ a[data-wizard-target]:not([class*='rounded']) {
 }
 
 /*
- * The same brand-colored glow behind wizard mode's control bar and X, with a
- * thin edge so they don't melt into it.
+ * Wizard mode's control bar, close button, and interact prompt: the frame's
+ * brand-colored glow with a thin edge so they don't melt into it. Layered as a
+ * component so utilities like `hover:` still win.
  */
-.wizard-mode-glow {
-  border: 1px solid color-mix(in oklab, var(--frame) 60%, transparent);
-  box-shadow: 0 0 32px 6px color-mix(in oklab, var(--frame) 40%, transparent);
+@layer components {
+  .wizard-mode-surface {
+    background-color: var(--color-wizard-bar);
+    color: var(--color-gray-900);
+    border: 1px solid color-mix(in oklab, var(--frame) 60%, transparent);
+    box-shadow: 0 0 32px 6px color-mix(in oklab, var(--frame) 40%, transparent);
+  }
+
+  .dark .wizard-mode-surface {
+    background-color: var(--color-blue-200);
+  }
 }

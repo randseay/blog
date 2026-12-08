@@ -9,6 +9,8 @@ import {
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { Fragment, useEffect, useRef } from 'react';
 
+import Kbd from '@components/Kbd';
+
 interface WizardModeDialogProps {
   onClose(): void;
   /** Extra controls; the page underneath is inert, so they must live in here. */
@@ -74,10 +76,14 @@ export default function WizardModeDialog({
       }}
       className="wizard-mode-frame pointer-events-none fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 outline-none backdrop:bg-transparent"
     >
-      <div className="pointer-events-auto absolute inset-x-4 bottom-6 flex items-center justify-center gap-3">
+      {/* An obstacle, so he can't walk behind the bar where you can't see him. */}
+      <div
+        data-wizard-obstacle
+        className="pointer-events-auto absolute inset-x-4 bottom-6 flex items-center justify-center gap-3"
+      >
         <ul
           aria-label="Controls"
-          className="wizard-mode-glow flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl bg-wizard-bar px-5 py-3 text-gray-900 dark:bg-blue-200"
+          className="wizard-mode-surface flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3"
         >
           {CONTROLS.map(({ keys, action }) => (
             <li key={action} className="flex items-center gap-2">
@@ -86,17 +92,13 @@ export default function WizardModeDialog({
                   {index > 0 && <span aria-hidden>/</span>}
                   <span className="flex gap-1">
                     {group.map(({ label, Icon }) => (
-                      <kbd
-                        key={label}
-                        aria-label={Icon ? label : undefined}
-                        className="flex h-6 min-w-6 items-center justify-center rounded-md bg-white/80 px-1.5 font-mono text-sm font-semibold shadow-[0_1px_0_rgb(0_0_0/0.25)]"
-                      >
+                      <Kbd key={label} label={Icon ? label : undefined}>
                         {Icon ? (
                           <Icon aria-hidden className="h-3.5 w-3.5" />
                         ) : (
                           label
                         )}
-                      </kbd>
+                      </Kbd>
                     ))}
                   </span>
                 </Fragment>
@@ -108,7 +110,7 @@ export default function WizardModeDialog({
         <button
           type="button"
           onClick={onClose}
-          className="wizard-mode-glow shrink-0 rounded-full bg-wizard-bar p-3 text-gray-900 hover:bg-amber-200 dark:bg-blue-200 dark:hover:bg-blue-100"
+          className="wizard-mode-surface shrink-0 rounded-full p-3 hover:bg-amber-200 dark:hover:bg-blue-100"
           aria-label="Exit wizard mode"
         >
           <XMarkIcon className="h-6 w-6 stroke-2" />

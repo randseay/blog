@@ -5,7 +5,8 @@ import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-import type { Game } from '@wizard/game';
+import Kbd from '@components/Kbd';
+import type { Game, GameEvents } from '@wizard/game';
 
 import WizardModeDialog from './WizardModeDialog';
 import { useWizard } from './WizardProvider';
@@ -35,6 +36,7 @@ export default function Wizard() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
   const [game, setGame] = useState<Game | null>(null);
+  const [target, setTarget] = useState<GameEvents['target']>(null);
   // Remembered so a tuning session survives reloads. Only read on the client;
   // the panel can't render before the game loads, so hydration still matches.
   const [tuningOpen, setTuningOpen] = useState(
@@ -103,6 +105,7 @@ export default function Wizard() {
         return;
       }
       game.events.on('activate', () => setControlling(true));
+      game.events.on('target', setTarget);
       game.events.on('navigate', ({ href }) => {
         const url = new URL(href, location.href);
         // Same-site links stay client-side so he keeps walking without a reload.
@@ -142,6 +145,21 @@ export default function Wizard() {
       />
       {controlling ? (
         <WizardModeDialog onClose={() => setControlling(false)}>
+          {target && game && (
+            // Positioned by the game every frame, beside his feet.
+            <div
+              ref={(element) => (element ? game.follow(element) : undefined)}
+              className="pointer-events-none fixed top-0 left-0"
+            >
+              {/* `output` is a live region, so screen readers hear the label. */}
+              <output className="wizard-mode-surface block -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5">
+                <Kbd size="sm">E</Kbd>
+                <span className="sr-only">
+                  to {target.action} {target.label}
+                </span>
+              </output>
+            </div>
+          )}
           {tuningPanel}
         </WizardModeDialog>
       ) : (

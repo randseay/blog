@@ -17,6 +17,13 @@ const manifest: SpriteManifest = manifestJson;
 
 /** CSS pixels per art pixel. */
 const ART_SCALE = 3;
+/**
+ * Where `follow()` puts things, relative to his feet, in CSS pixels. The left
+ * side sits farther out to clear his staff. `room` is the space a follower
+ * needs past its center before it flips to his left.
+ */
+const FOLLOW_OFFSET = { right: 40, left: 56, y: -12, room: 24 };
+
 /** Lighting per theme. Shadows need more weight to read on a dark page. */
 const LIGHTING = {
   light: { ambient: 1, shadowOpacity: 0.22 },
@@ -36,6 +43,14 @@ export interface Game {
   setTuning(tuning: WizardTuning): void;
   /** Replays his entrance, as on a fresh visit. */
   enter(): void;
+  /**
+   * Keeps a fixed-position element beside his feet, moved every frame with a
+   * transform: on his right, or his left near the right edge of the screen.
+   * The point it's moved to is where the element's center should go, so
+   * center it yourself with `-translate-x-1/2 -translate-y-1/2`. Returns a
+   * function that stops following.
+   */
+  follow(element: HTMLElement): () => void;
   destroy(): void;
 }
 
@@ -128,6 +143,24 @@ export async function createGame({
     world.events.emit('activate', undefined),
   );
 
+  const followers = new Set<HTMLElement>();
+  const placeFollowers = (alpha: number) => {
+    const { frame, position } = wizard.parts(alpha).sprite;
+    const feet = {
+      x: position.x + frame.ground.x * ART_SCALE,
+      y: position.y + frame.ground.y * ART_SCALE,
+    };
+    const onRight =
+      feet.x + FOLLOW_OFFSET.right + FOLLOW_OFFSET.room <= canvas.clientWidth;
+    const x = onRight
+      ? feet.x + FOLLOW_OFFSET.right
+      : feet.x - FOLLOW_OFFSET.left;
+    const y = feet.y + FOLLOW_OFFSET.y;
+    for (const element of followers) {
+      element.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  };
+
   const loop = new FixedStepLoop({
     update: (step) => {
       if (wizard.state === 'controlled') {
@@ -138,6 +171,7 @@ export async function createGame({
     },
     render: (alpha) => {
       renderer.render(world.draw(alpha, dark ? LIGHTING.dark : LIGHTING.light));
+      placeFollowers(alpha);
     },
   });
 
@@ -164,6 +198,12 @@ export async function createGame({
   return {
     events: world.events,
     enter: () => wizard.walkIn(entrance()),
+    follow(element) {
+      followers.add(element);
+      // Placed right away so it never paints a frame at the page's corner.
+      placeFollowers(1);
+      return () => followers.delete(element);
+    },
     getTuning: () => ({ ...wizard.tuning }),
     setTuning(next) {
       wizard.tuning = { ...next };

@@ -29,11 +29,17 @@ function Home() {
             </p>
 
             <div className="not-prose flex gap-x-6">
-              <IconButton href="https://github.com/randseay">
+              <IconButton
+                href="https://github.com/randseay"
+                aria-label="GitHub"
+              >
                 <GitHub className="h-12 w-12" />
               </IconButton>
 
-              <IconButton href="https://www.linkedin.com/in/randseay">
+              <IconButton
+                href="https://www.linkedin.com/in/randseay"
+                aria-label="LinkedIn"
+              >
                 <LinkedIn className="h-12 w-12" />
               </IconButton>
             </div>
