@@ -133,7 +133,7 @@ describe('World', () => {
     const button: Interactable = {
       label: 'Button',
       rects: [{ x: 420, y: 260, width: 40, height: 16 }],
-      interaction: { type: 'press', press: () => presses++ },
+      interaction: { type: 'press', verb: 'press', press: () => presses++ },
       highlight: () => {},
     };
     const { world, wizard } = setup({ links: [button] });

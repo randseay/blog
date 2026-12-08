@@ -16,7 +16,7 @@ export type WorldEvents = {
   /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
   /** What the interact key would do right now, or null when out of reach. */
-  target: { action: 'open' | 'press'; label: string } | null;
+  target: { action: 'open' | 'press' | 'spin'; label: string } | null;
 };
 
 /**
@@ -134,7 +134,8 @@ export class World {
     this.events.emit(
       'target',
       next && {
-        action: next.interaction.type === 'navigate' ? 'open' : 'press',
+        action:
+          next.interaction.type === 'navigate' ? 'open' : next.interaction.verb,
         label: next.label,
       },
     );
