@@ -9,6 +9,7 @@ import DateTimeStamp from '@components/DateTimeStamp';
 import IconButton from '@components/IconButton';
 import { GitHub, LinkedIn } from '@components/Icons';
 import PageWrap from '@components/PageWrap';
+import PostEmoji from '@components/PostEmoji';
 import Prose from '@components/Prose';
 import { Bounceable, Wavable } from '@components/Playful';
 import TaggedWith from '@components/TaggedWith';
@@ -116,7 +117,10 @@ function Home() {
                     href={lastPost.link}
                   >
                     {lastPost.title}
-                  </Link>
+                  </Link>{' '}
+                  <span className="text-2xl sm:text-3xl">
+                    <PostEmoji emoji={lastPost.emoji} />
+                  </span>
                 </span>
                 <span className="flex flex-col items-start gap-x-4 gap-y-2 sm:flex-row sm:items-center">
                   <DateTimeStamp date={lastPost.published} />

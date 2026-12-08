@@ -31,10 +31,10 @@ export interface WizardTuning {
 }
 
 export const DEFAULT_TUNING: Readonly<WizardTuning> = {
-  walkSpeed: 60,
-  controlSpeed: 240,
+  walkSpeed: 100,
+  controlSpeed: 320,
   runFactor: 1.5,
-  strideSpeed: 60,
+  strideSpeed: 100,
   scrollEdge: 0.25,
   reach: 40,
   lightRadius: 22,

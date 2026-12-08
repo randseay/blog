@@ -5,6 +5,7 @@ declare module '*.mdx' {
   export const slug: string;
   export const tags: string[];
   export const summary: string;
+  export const emoji: import('@components/PostEmoji').PostEmojiProps;
   const MDXComponent: (props: any) => JSX.Element;
   export default MDXComponent;
 }

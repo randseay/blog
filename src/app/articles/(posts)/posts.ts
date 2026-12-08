@@ -14,6 +14,7 @@ export const posts = [
     link: `/articles/${HowIBuiltMyBlogContent?.slug}`,
     tags: HowIBuiltMyBlogContent?.tags.toSorted((a, b) => a.localeCompare(b)),
     summary: HowIBuiltMyBlogContent?.summary,
+    emoji: HowIBuiltMyBlogContent?.emoji,
     content: HowIBuiltMyBlogPost,
   },
   {
@@ -23,6 +24,7 @@ export const posts = [
     link: `/articles/${ConnectionCapitalContent?.slug}`,
     tags: ConnectionCapitalContent?.tags.toSorted((a, b) => a.localeCompare(b)),
     summary: ConnectionCapitalContent?.summary,
+    emoji: ConnectionCapitalContent?.emoji,
     content: ConnectionCapitalPost,
   },
   {
@@ -32,6 +34,7 @@ export const posts = [
     link: `/articles/${InfiniteScrollContent?.slug}`,
     tags: InfiniteScrollContent?.tags.toSorted((a, b) => a.localeCompare(b)),
     summary: InfiniteScrollContent?.summary,
+    emoji: InfiniteScrollContent?.emoji,
     content: InfiniteScrollPost,
     files: infiniteScrollFiles,
   },

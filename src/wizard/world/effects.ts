@@ -26,6 +26,25 @@ export const EFFECTS = {
     options: { duration: 1200, easing: 'ease-in-out' },
     transformOrigin: '70% 70%',
   },
+  /** A few quick taps, rocking from the handle like a hammer. */
+  wiggle: {
+    keyframes: [
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(-28deg)' },
+      { transform: 'rotate(8deg)' },
+      { transform: 'rotate(-24deg)' },
+      { transform: 'rotate(6deg)' },
+      { transform: 'rotate(-12deg)' },
+      { transform: 'rotate(0deg)' },
+    ],
+    options: { duration: 700, easing: 'ease-in-out' },
+    transformOrigin: '25% 80%',
+  },
+  /** One flat turn, like a refresh arrow. */
+  rotate: {
+    keyframes: [{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
+    options: { duration: 800, easing: 'ease-in-out' },
+  },
   /** Two bounces, the second smaller, like a dropped ball. */
   bounce: {
     keyframes: [

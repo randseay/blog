@@ -1,3 +1,5 @@
+import PostEmoji from '@components/PostEmoji';
+
 export const title = 'How I Built My Blog';
 export const published = '2025-06-01';
 export const author = 'Rand Seay';
@@ -5,8 +7,9 @@ export const slug = 'how-i-built-my-blog';
 export const tags = ['react', 'nextjs', 'tailwindcss', 'dev'];
 export const summary =
   "I built this blog using Next.js, Tailwind CSS, MDX, and published it with Vercel. Here's how I did it and some of the challenges I faced along the way.";
+export const emoji = { char: '🔨', label: 'hammer', effect: 'wiggle' };
 
-# {title}
+# {title} <PostEmoji emoji={emoji} />
 
 <Meta date={published} tags={tags} />
 
