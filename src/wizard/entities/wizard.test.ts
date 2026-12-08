@@ -32,6 +32,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     frameWidth: 32,
     frameHeight: 32,
     snapshot: { x: 400, y: 300, facing: 'front' },
+    entrance: null,
     lightOn: false,
   });
   // Pinned so tuning the defaults doesn't break the math in these tests.
@@ -178,6 +179,58 @@ describe('running', () => {
     wizard.running = true;
     wizard.setControlled(false);
     expect(wizard.running).toBe(false);
+  });
+});
+
+describe('entrance', () => {
+  const entrance = { from: { x: -32, y: 200 }, to: { x: 100, y: 200 } };
+
+  function fresh(overrides: Partial<WizardEnvironment> = {}) {
+    return new Wizard({
+      clips: createClipLibrary(manifest),
+      environment: {
+        bounds: () => ({ width: 800, height: 600 }),
+        reducedMotion: () => false,
+        random: () => 0,
+        blocked: () => false,
+        ...overrides,
+      },
+      artScale: 2,
+      frameWidth: 32,
+      frameHeight: 32,
+      snapshot: null,
+      entrance,
+      lightOn: false,
+    });
+  }
+
+  test('walks in from off screen, then settles', () => {
+    const wizard = fresh();
+    expect(wizard.state).toBe('enter');
+    expect(wizard.position).toEqual(entrance.from);
+    expect(wizard.facing).toBe('front');
+
+    wizard.update(1 / 60);
+    expect(wizard.facing).toBe('right');
+
+    for (let i = 0; i < 60 * 5 && wizard.state === 'enter'; i++) {
+      wizard.update(1 / 60);
+    }
+    expect(wizard.position).toEqual(entrance.to);
+    expect(wizard.state).toBe('idle');
+  });
+
+  test('can replay the entrance later', () => {
+    const wizard = createWizard();
+    wizard.walkIn(entrance);
+    expect(wizard.state).toBe('enter');
+    expect(wizard.position).toEqual(entrance.from);
+  });
+
+  test('just appears with reduced motion', () => {
+    const wizard = fresh({ reducedMotion: () => true });
+    expect(wizard.state).toBe('idle');
+    expect(wizard.position).toEqual(entrance.to);
   });
 });
 

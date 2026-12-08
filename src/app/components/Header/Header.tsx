@@ -8,7 +8,8 @@ import { WizardModeButton } from '@components/Wizard';
 export default function Header() {
   return (
     <div className="flex items-center justify-between p-4">
-      <Link href="/">
+      {/* The wizard walks in and stops just right of this. */}
+      <Link href="/" data-wizard-spawn>
         <div className="flex items-center gap-x-2">
           <div className="h-10 w-10 text-blue-400 dark:text-amber-300">
             <Logo />

@@ -1,12 +1,15 @@
 import type { Entity, SceneBuilder } from '../engine/entity';
 import { EventBus } from '../engine/events';
 import { distanceToRect, intersects, type Rect } from '../engine/rect';
-import type { Wizard, WizardEnvironment } from '../entities/wizard';
+import { vec, clamp } from '../engine/vector';
+import type { Entrance, Wizard, WizardEnvironment } from '../entities/wizard';
 import type { Scene } from '../render/renderer';
 import type { PageLink, PageSource } from './page';
 
 /** How close (CSS pixels) his body has to be to a link to reach it. */
 const REACH = 40;
+/** Space between him and the spawn anchor when he arrives. */
+const ARRIVAL_GAP = 24;
 
 // A type alias, not an interface, so it satisfies `EventBus`'s record constraint.
 export type WorldEvents = {
@@ -38,6 +41,30 @@ export class World {
       blocked: (feet: Rect) =>
         this.page.obstacles().some((obstacle) => intersects(feet, obstacle)),
     };
+  }
+
+  /**
+   * Walks him in from the left edge to just right of the spawn anchor (the
+   * logo), the same spot on every page. Without an anchor he stops near the
+   * top left corner.
+   */
+  entrance(
+    bounds: { width: number; height: number },
+    size: { width: number; height: number },
+  ): Entrance {
+    const anchor = this.page.spawnAnchor();
+    const half = size.width / 2;
+    const x = anchor
+      ? anchor.x + anchor.width + ARRIVAL_GAP + half
+      : ARRIVAL_GAP + half;
+    // Position is his feet, so center his body on the anchor.
+    const middle = anchor ? anchor.y + anchor.height / 2 : ARRIVAL_GAP;
+    const to = vec(
+      clamp(x, half, Math.max(half, bounds.width - half)),
+      // Keep a margin above his hat so he isn't pressed against the top.
+      clamp(middle + size.height / 2, size.height + ARRIVAL_GAP, bounds.height),
+    );
+    return { from: vec(-half, to.y), to };
   }
 
   add(entity: Entity) {
