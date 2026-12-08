@@ -81,3 +81,42 @@ describe('Wizard', () => {
     });
   });
 });
+
+describe('controlled', () => {
+  test('moves with intent, stays on screen, and stops wandering', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    expect(wizard.state).toBe('controlled');
+
+    wizard.intent = { x: 1, y: 0 };
+    wizard.update(1);
+    expect(wizard.position.x).toBe(520);
+    expect(wizard.facing).toBe('right');
+
+    wizard.update(10);
+    expect(wizard.position.x).toBe(800 - 32);
+
+    wizard.intent = { x: 0, y: 0 };
+    for (let i = 0; i < 60 * 10; i++) wizard.update(1 / 60);
+    expect(wizard.state).toBe('controlled');
+    expect(wizard.position.x).toBe(800 - 32);
+  });
+
+  test('goes back to wandering when released', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.intent = { x: 0, y: 1 };
+    wizard.setControlled(false);
+    expect(wizard.state).toBe('idle');
+    expect(wizard.intent).toEqual({ x: 0, y: 0 });
+  });
+
+  test('still animates under reduced motion because you asked him to move', () => {
+    const wizard = createWizard({ reducedMotion: () => true });
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    const first = wizard.draw(1).sprite.frame;
+    wizard.update(0.15);
+    expect(wizard.draw(1).sprite.frame).not.toBe(first);
+  });
+});

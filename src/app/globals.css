@@ -91,3 +91,9 @@ body {
   background-color: var(--light-selection);
   text-decoration-color: var(--light-selection-underline);
 }
+
+/* Set by the wizard while the pointer is over him (`src/wizard/input/pointer.ts`). */
+.wizard-hover,
+.wizard-hover * {
+  cursor: pointer !important;
+}

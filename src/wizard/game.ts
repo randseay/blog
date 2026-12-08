@@ -1,8 +1,11 @@
+import { alphaMaskFromImage } from './assets/alpha-mask';
 import { createClipLibrary } from './assets/clips';
 import type { SpriteManifest } from './assets/types';
 import manifestJson from './assets/wizard.sprites.json';
 import { FixedStepLoop } from './engine/loop';
 import { Wizard, type WizardEnvironment } from './entities/wizard';
+import { KeyboardInput } from './input/keyboard';
+import { PointerInput } from './input/pointer';
 import { loadSnapshot, saveSnapshot } from './persistence';
 import { Canvas2DRenderer } from './render/canvas2d';
 
@@ -15,6 +18,8 @@ const DARK_AMBIENT = 0.55;
 
 export interface Game {
   setDarkMode(dark: boolean): void;
+  /** Wizard mode: the keyboard steers him instead of him wandering. */
+  setControlled(controlled: boolean): void;
   destroy(): void;
 }
 
@@ -29,11 +34,15 @@ async function loadImage(src: string) {
 export async function createGame({
   canvas,
   darkMode,
+  onActivate,
 }: {
   canvas: HTMLCanvasElement;
   darkMode: boolean;
+  /** Called when someone clicks the wizard. */
+  onActivate(): void;
 }): Promise<Game> {
   const sheet = await loadImage(manifest.image);
+  const mask = alphaMaskFromImage(sheet);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let dark = darkMode;
 
@@ -70,8 +79,22 @@ export async function createGame({
     lightOn: dark,
   });
 
+  const keyboard = new KeyboardInput();
+  const pointer = new PointerInput(({ x, y }) => {
+    const { frame, position } = wizard.draw(1).sprite;
+    const artX = (x - position.x) / ART_SCALE;
+    const artY = (y - position.y) / ART_SCALE;
+    if (artX < 0 || artY < 0) return false;
+    if (artX >= manifest.frameWidth || artY >= manifest.frameHeight)
+      return false;
+    return mask.isOpaque(frame.x + artX, frame.y + artY);
+  }, onActivate);
+
   const loop = new FixedStepLoop({
-    update: (step) => wizard.update(step),
+    update: (step) => {
+      if (wizard.state === 'controlled') wizard.intent = keyboard.move;
+      wizard.update(step);
+    },
     render: (alpha) => {
       const { sprite, light } = wizard.draw(alpha);
       renderer.render({
@@ -107,9 +130,17 @@ export async function createGame({
       dark = next;
       wizard.setLight(next);
     },
+    setControlled(controlled) {
+      if (controlled) keyboard.attach(window);
+      else keyboard.detach();
+      pointer.enabled = !controlled;
+      wizard.setControlled(controlled);
+    },
     destroy() {
       save();
       loop.stop();
+      keyboard.detach();
+      pointer.destroy();
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       removeEventListener('pagehide', save);

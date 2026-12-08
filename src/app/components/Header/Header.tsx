@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import Logo from '@components/Logo';
 import ThemeSwitch from '@components/ThemeSwitch';
+import { WizardModeButton } from '@components/Wizard';
 
 export default function Header() {
   return (
@@ -29,6 +30,7 @@ export default function Header() {
           </ButtonLink>
         </nav>
 
+        <WizardModeButton />
         <ThemeSwitch />
       </div>
     </div>
