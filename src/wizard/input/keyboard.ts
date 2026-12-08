@@ -14,6 +14,9 @@ const BINDINGS: Record<string, Vec2> = {
 
 export type KeyAction = 'interact';
 
+/** Held to run. */
+const RUN_KEYS = new Set(['ShiftLeft', 'ShiftRight']);
+
 /** Keys that fire once per press rather than being held. */
 const ACTIONS: Record<string, KeyAction> = {
   KeyE: 'interact',
@@ -37,6 +40,12 @@ export function moveIntent(held: Iterable<string>): Vec2 {
   return length === 0 ? vec(0, 0) : vec(x / length, y / length);
 }
 
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLTextAreaElement ||
+  target instanceof HTMLSelectElement ||
+  (target instanceof HTMLElement && target.isContentEditable);
+
 /** Tracks held movement keys and reports action presses while attached. */
 export class KeyboardInput {
   #held = new Set<string>();
@@ -49,6 +58,11 @@ export class KeyboardInput {
 
   get move(): Vec2 {
     return moveIntent(this.#held);
+  }
+
+  get running() {
+    for (const code of RUN_KEYS) if (this.#held.has(code)) return true;
+    return false;
   }
 
   attach(target: Window) {
@@ -71,10 +85,16 @@ export class KeyboardInput {
   #onKeyDown = (event: KeyboardEvent) => {
     // Leave browser and OS shortcuts alone.
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // Arrow keys belong to whatever form control has focus, like a slider.
+    if (isEditable(event.target)) return;
     const action = ACTIONS[event.code];
     if (action) {
       event.preventDefault();
       if (!event.repeat) this.#onAction(action);
+      return;
+    }
+    if (RUN_KEYS.has(event.code)) {
+      this.#held.add(event.code);
       return;
     }
     if (!(event.code in BINDINGS)) return;

@@ -20,6 +20,13 @@ describe('AnimationPlayer', () => {
     expect(player.frame).toBe('c');
   });
 
+  test('scales playback by rate', () => {
+    const player = new AnimationPlayer(looping);
+    player.rate = 2;
+    player.update(0.05);
+    expect(player.frame).toBe('b');
+  });
+
   test('loops back to the first frame', () => {
     const player = new AnimationPlayer(looping);
     player.update(0.4);

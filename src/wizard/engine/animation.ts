@@ -11,6 +11,8 @@ export class AnimationPlayer<Frame> {
   #index = 0;
   #elapsed = 0;
   #finished = false;
+  /** Playback speed multiplier, e.g. 2 plays the clip twice as fast. */
+  rate = 1;
 
   constructor(clip: Clip<Frame>) {
     this.#clip = clip;
@@ -40,7 +42,7 @@ export class AnimationPlayer<Frame> {
 
   update(step: number) {
     if (this.#finished) return;
-    this.#elapsed += step;
+    this.#elapsed += step * this.rate;
 
     while (this.#elapsed >= this.#clip.durations[this.#index]) {
       this.#elapsed -= this.#clip.durations[this.#index];

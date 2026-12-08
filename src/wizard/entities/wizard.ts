@@ -7,10 +7,32 @@ import { StateMachine, type States } from '../engine/state-machine';
 import { clamp, lerp, moveToward, sub, vec, type Vec2 } from '../engine/vector';
 import type { LightDraw, SpriteDraw } from '../render/renderer';
 
-/** Walking speed in CSS pixels per second. */
-const WALK_SPEED = 60;
-/** Speed when you're steering, a bit brisker than his stroll. */
-const CONTROL_SPEED = 120;
+/** Feel knobs, in CSS pixels per second. Tune live with the dev panel. */
+export interface WizardTuning {
+  /** How fast he strolls on his own. */
+  walkSpeed: number;
+  /** How fast he moves when you steer him. */
+  controlSpeed: number;
+  /** How fast he moves when you steer him while holding Shift. */
+  runSpeed: number;
+  /** The speed the walk cycle plays at its drawn timing. */
+  strideSpeed: number;
+}
+
+export const DEFAULT_TUNING: Readonly<WizardTuning> = {
+  walkSpeed: 60,
+  controlSpeed: 240,
+  runSpeed: 360,
+  strideSpeed: 60,
+};
+
+/**
+ * How fast to play the walk cycle at a given speed. Grows with the square root
+ * of speed rather than linearly: a front-facing walk hides a little foot
+ * slide, and a linear cycle looks frantic once he's steered or running.
+ */
+export const strideRate = (speed: number, strideSpeed: number) =>
+  Math.sqrt(speed / strideSpeed);
 /** Seconds the light takes to fully turn on or off. */
 const LIGHT_FADE = 0.4;
 /** Light bubble radius in art pixels. */
@@ -87,7 +109,11 @@ const states: States<WizardState, Context> = {
     update({ wizard, environment }, step) {
       if (environment.reducedMotion() || !wizard.target) return 'idle';
       const before = wizard.position;
-      const next = moveToward(before, wizard.target, WALK_SPEED * step);
+      const next = moveToward(
+        before,
+        wizard.target,
+        wizard.tuning.walkSpeed * step,
+      );
       wizard.face(facingFor(sub(next, before), wizard.facing));
       wizard.moveTo(next);
       const arrived =
@@ -116,13 +142,14 @@ const states: States<WizardState, Context> = {
       wizard.face(facingFor(intent, wizard.facing));
       wizard.moveTo(
         vec(
-          wizard.position.x + intent.x * CONTROL_SPEED * step,
-          wizard.position.y + intent.y * CONTROL_SPEED * step,
+          wizard.position.x + intent.x * wizard.steeringSpeed * step,
+          wizard.position.y + intent.y * wizard.steeringSpeed * step,
         ),
       );
     },
     exit({ wizard }) {
       wizard.intent = vec(0, 0);
+      wizard.running = false;
     },
   },
 };
@@ -139,7 +166,10 @@ export class Wizard implements Entity {
   target: Vec2 | null = null;
   /** Unit-length direction you're steering him, when controlled. */
   intent: Vec2 = vec(0, 0);
+  /** Shift is held while you steer. */
+  running = false;
   restTimer = 0;
+  tuning: WizardTuning = { ...DEFAULT_TUNING };
   #light = 0;
   #lightTarget = 0;
 
@@ -268,6 +298,7 @@ export class Wizard implements Entity {
     this.#machine.update(step);
     // Reduced motion stops motion he does on his own, not motion you ask for.
     if (this.state === 'controlled' || !this.#environment.reducedMotion()) {
+      this.#animation.rate = this.#animationRate();
       this.#animation.update(step);
     }
 
@@ -306,6 +337,19 @@ export class Wizard implements Entity {
 
   snapshot(): WizardSnapshot {
     return { x: this.position.x, y: this.position.y, facing: this.facing };
+  }
+
+  /** How fast you're moving him right now. */
+  get steeringSpeed() {
+    return this.running ? this.tuning.runSpeed : this.tuning.controlSpeed;
+  }
+
+  /** The walk cycle keeps pace with how fast he's moving. */
+  #animationRate() {
+    if (this.#action !== 'walk') return 1;
+    const speed =
+      this.state === 'controlled' ? this.steeringSpeed : this.tuning.walkSpeed;
+    return strideRate(speed, this.tuning.strideSpeed);
   }
 
   #feet(position: Vec2): Rect {

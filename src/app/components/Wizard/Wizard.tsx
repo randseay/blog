@@ -2,12 +2,24 @@
 
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Game } from '@wizard/game';
 
 import WizardModeDialog from './WizardModeDialog';
 import { useWizard } from './WizardProvider';
+
+/** Only downloaded once someone runs `wizard.tune()` in the console. */
+const TuningPanel = dynamic(() => import('./TuningPanel'));
+const TUNING_OPEN_KEY = 'wizard:tuning-open';
+
+declare global {
+  interface Window {
+    /** Console easter egg. */
+    wizard?: { tune(open?: boolean): string };
+  }
+}
 
 /** Starts the game once the browser is idle so it never competes with page load. */
 function whenIdle(callback: () => void) {
@@ -22,6 +34,29 @@ function whenIdle(callback: () => void) {
 export default function Wizard() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
+  const [game, setGame] = useState<Game | null>(null);
+  // Remembered so a tuning session survives reloads. Only read on the client;
+  // the panel can't render before the game loads, so hydration still matches.
+  const [tuningOpen, setTuningOpen] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      localStorage.getItem(TUNING_OPEN_KEY) === 'true',
+  );
+
+  useEffect(() => {
+    window.wizard = {
+      tune(open = true) {
+        setTuningOpen(open);
+        localStorage.setItem(TUNING_OPEN_KEY, String(open));
+        return open
+          ? 'Tuning panel open. wizard.tune(false) hides it.'
+          : 'Tuning panel hidden.';
+      },
+    };
+    return () => {
+      delete window.wizard;
+    };
+  }, []);
   const darkRef = useRef(false);
   const controllingRef = useRef(false);
   const { controlling, setControlling, setReady } = useWizard();
@@ -70,6 +105,7 @@ export default function Wizard() {
       });
       game.setControlled(controllingRef.current);
       gameRef.current = game;
+      setGame(game);
       setReady(true);
     });
 
@@ -78,9 +114,15 @@ export default function Wizard() {
       cancelIdle();
       gameRef.current?.destroy();
       gameRef.current = null;
+      setGame(null);
       setReady(false);
     };
   }, [router, setReady, setControlling]);
+
+  const tuningPanel =
+    tuningOpen && game ? (
+      <TuningPanel game={game} onClose={() => window.wizard?.tune(false)} />
+    ) : null;
 
   return (
     <>
@@ -89,8 +131,17 @@ export default function Wizard() {
         aria-hidden
         className="pointer-events-none fixed inset-0 z-40 h-full w-full print:hidden"
       />
-      {controlling && (
-        <WizardModeDialog onClose={() => setControlling(false)} />
+      {controlling ? (
+        <WizardModeDialog onClose={() => setControlling(false)}>
+          {tuningPanel}
+        </WizardModeDialog>
+      ) : (
+        // Outside wizard mode the page isn't inert, so the panel can float on it.
+        tuningPanel && (
+          <div className="pointer-events-none fixed inset-0 z-50 print:hidden">
+            {tuningPanel}
+          </div>
+        )
       )}
     </>
   );
