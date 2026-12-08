@@ -2,6 +2,7 @@ import { Inter, Roboto_Serif, Source_Code_Pro } from 'next/font/google';
 
 import Providers from './providers';
 
+import BackToTop from '@components/BackToTop';
 import Header from '@components/Header';
 import Wizard from '@components/Wizard';
 
@@ -44,6 +45,7 @@ export default function RootLayout({
             <Header />
           </div>
           {children}
+          <BackToTop />
           <Wizard />
         </Providers>
       </body>

@@ -117,7 +117,7 @@ const states: States<WizardState, Context> = {
     update({ wizard }, step) {
       // Read live, so a saved tuning value applies to the first entrance too.
       wizard.restTimer += step;
-      if (wizard.restTimer < wizard.tuning.entranceDelay) return;
+      if (wizard.restTimer < wizard.entranceDelay) return;
       const target = wizard.target;
       if (!target) return 'idle';
       const next = moveToward(
@@ -129,7 +129,7 @@ const states: States<WizardState, Context> = {
       wizard.position = next;
       if (next.x === target.x && next.y === target.y) {
         wizard.target = null;
-        return 'idle';
+        return wizard.afterEntrance;
       }
     },
   },
@@ -221,6 +221,9 @@ export class Wizard implements Entity {
   /** Ghost mode: walks through obstacles. Only while you steer him. */
   ghost = false;
   restTimer = 0;
+  /** What he goes back to after an entrance. */
+  afterEntrance: 'idle' | 'controlled' = 'idle';
+  #entranceDelayOverride: number | null = null;
   tuning: WizardTuning = { ...DEFAULT_TUNING };
   #light = 0;
   #lightTarget = 0;
@@ -302,11 +305,18 @@ export class Wizard implements Entity {
   }
 
   /** Replays the entrance from wherever he is. */
-  walkIn(entrance: Entrance) {
+  /**
+   * Replays the entrance from wherever he is. If you're steering him, he's
+   * back in your hands when he lands. `delay` overrides the tuned wait, e.g.
+   * a short one when he jumps back to the top with the page.
+   */
+  walkIn(entrance: Entrance, delay?: number) {
+    this.afterEntrance = this.state === 'controlled' ? 'controlled' : 'idle';
+    this.#entranceDelayOverride = delay ?? null;
     if (this.#environment.reducedMotion()) {
       this.position = this.previous = this.#clampToBounds(entrance.to);
       this.target = null;
-      this.#machine.transition('idle');
+      this.#machine.transition(this.afterEntrance);
       return;
     }
     this.position = this.previous = entrance.from;
@@ -315,8 +325,18 @@ export class Wizard implements Entity {
     this.restTimer = 0;
   }
 
+  /** Seconds he waits off screen before walking in. */
+  get entranceDelay() {
+    return this.#entranceDelayOverride ?? this.tuning.entranceDelay;
+  }
+
   /** Hands control to the player, or back to his own wandering. */
   setControlled(controlled: boolean) {
+    // Mid-entrance, just decide what he does once he lands.
+    if (this.state === 'enter') {
+      this.afterEntrance = controlled ? 'controlled' : 'idle';
+      return;
+    }
     if (controlled === (this.state === 'controlled')) return;
     this.#machine.transition(controlled ? 'controlled' : 'idle');
   }

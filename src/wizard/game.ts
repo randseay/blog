@@ -44,8 +44,11 @@ export interface Game {
    * non-numbers (from old saved values) are ignored.
    */
   setTuning(tuning: Partial<Record<keyof WizardTuning, unknown>>): void;
-  /** Replays his entrance, as on a fresh visit. */
-  enter(): void;
+  /**
+   * Replays his entrance, as on a fresh visit. `delay` overrides the tuned
+   * wait before he walks in.
+   */
+  enter(options?: { delay?: number }): void;
   /**
    * Keeps a fixed-position element beside his feet, moved every frame with a
    * transform: on his right, or his left near the right edge of the screen.
@@ -201,7 +204,7 @@ export async function createGame({
 
   return {
     events: world.events,
-    enter: () => wizard.walkIn(entrance()),
+    enter: (options) => wizard.walkIn(entrance(), options?.delay),
     follow(element) {
       followers.add(element);
       // Placed right away so it never paints a frame at the page's corner.

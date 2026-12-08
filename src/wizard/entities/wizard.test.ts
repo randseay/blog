@@ -265,6 +265,31 @@ describe('entrance', () => {
     expect(wizard.position.y).toBeGreaterThan(entrance.from.y);
   });
 
+  test('goes back to steering after a replayed entrance', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.walkIn(entrance, 0);
+    expect(wizard.state).toBe('enter');
+    // Arrow keys don't move him mid-entrance.
+    wizard.intent = { x: 1, y: 0 };
+    for (let i = 0; i < 60 * 5 && wizard.state === 'enter'; i++) {
+      wizard.update(1 / 60);
+    }
+    expect(wizard.position).toEqual(entrance.to);
+    expect(wizard.state).toBe('controlled');
+  });
+
+  test('leaving wizard mode mid-entrance lands him wandering', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.walkIn(entrance, 0);
+    wizard.setControlled(false);
+    for (let i = 0; i < 60 * 5 && wizard.state === 'enter'; i++) {
+      wizard.update(1 / 60);
+    }
+    expect(wizard.state).toBe('idle');
+  });
+
   test('just appears with reduced motion', () => {
     const wizard = fresh({ reducedMotion: () => true });
     expect(wizard.state).toBe('idle');
