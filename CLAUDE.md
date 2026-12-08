@@ -11,9 +11,9 @@ bun run build   # Lint check + production build
 bun run check   # oxfmt format check + oxlint
 bun run format  # oxfmt auto-format + oxlint auto-fix
 bun run lint    # oxlint only
+bun test        # Unit tests (wizard engine)
+bun run sprites # Pack sprites/<character>/*.png into a sheet + manifest
 ```
-
-There is no test suite configured.
 
 ## Architecture
 
@@ -52,6 +52,9 @@ and extracts unique tags.
 - `src/app/articles/` — Articles listing page with tag filtering
 - `src/app/about/` — About page (also MDX)
 - `src/app/rss/` — RSS 2.0 feed generation route
+- `src/wizard/` - Pixel art wizard engine (framework-free TypeScript), mounted
+  by `src/app/components/Wizard`
+- `sprites/` - Source animation frames exported from Procreate
 
 ### Patterns
 
@@ -69,5 +72,5 @@ and extracts unique tags.
 
 ## CI
 
-GitHub Actions runs `bun run check` (oxfmt + oxlint) on push and PRs. Deployment
-is handled via Vercel.
+GitHub Actions runs `bun run check` (oxfmt + oxlint) and `bun test` on push and
+PRs. Deployment is handled via Vercel.

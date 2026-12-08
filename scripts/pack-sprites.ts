@@ -1,0 +1,182 @@
+/**
+ * Packs exported animation frames into one sprite sheet plus a manifest.
+ *
+ * Source frames live in `sprites/<character>/` and are named the way Procreate
+ * exports layers: `<character>-<animation>-<direction>-<frame>.png`.
+ *
+ * Usage: `bun run sprites`
+ */
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import sharp, { type OverlayOptions } from 'sharp';
+
+import type { SpriteManifest, SpriteFrame } from '../src/wizard/assets/types';
+
+const CHARACTER = 'wizard';
+const SOURCE_DIR = join('sprites', CHARACTER);
+const SHEET_PATH = join('public', 'sprites', `${CHARACTER}.png`);
+const MANIFEST_PATH = join(
+  'src',
+  'wizard',
+  'assets',
+  `${CHARACTER}.sprites.json`,
+);
+
+/** The staff gem is drawn in a color used nowhere else, so it marks the tip. */
+const STAFF_TIP_COLOR = 0xe01073;
+
+const FILE_PATTERN = new RegExp(
+  `^${CHARACTER}-([a-z]+)-([a-z]+)-(\\d+)\\.png$`,
+);
+
+interface SourceFrame {
+  clip: string;
+  index: number;
+  file: string;
+}
+
+async function readSourceFrames(): Promise<Map<string, SourceFrame[]>> {
+  const clips = new Map<string, SourceFrame[]>();
+
+  for (const file of await readdir(SOURCE_DIR)) {
+    const match = FILE_PATTERN.exec(file);
+    if (!match) {
+      if (file.endsWith('.png')) {
+        throw new Error(`Unexpected sprite file name: ${file}`);
+      }
+      continue;
+    }
+    const [, animation, direction, index] = match;
+    const clip = `${animation}-${direction}`;
+    const frames = clips.get(clip) ?? [];
+    frames.push({ clip, index: Number(index), file: join(SOURCE_DIR, file) });
+    clips.set(clip, frames);
+  }
+
+  for (const frames of clips.values()) {
+    frames.sort((a, b) => a.index - b.index);
+  }
+  return clips;
+}
+
+interface DecodedFrame {
+  pixels: Buffer;
+  width: number;
+  height: number;
+}
+
+async function decode(file: string): Promise<DecodedFrame> {
+  const { data, info } = await sharp(file)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { pixels: data, width: info.width, height: info.height };
+}
+
+/** Centroid of the staff gem pixels, in frame-local art pixels. */
+function findStaffTip(
+  { pixels, width, height }: DecodedFrame,
+  file: string,
+): SpriteFrame['staffTip'] {
+  let sumX = 0;
+  let sumY = 0;
+  let count = 0;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const rgb = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+      if (pixels[i + 3] > 0 && rgb === STAFF_TIP_COLOR) {
+        sumX += x;
+        sumY += y;
+        count++;
+      }
+    }
+  }
+
+  if (count === 0) {
+    throw new Error(`No staff tip pixels found in ${file}`);
+  }
+  // +0.5 centers the light on the pixels rather than their top-left corners.
+  return { x: sumX / count + 0.5, y: sumY / count + 0.5 };
+}
+
+/** Pixel art should be fully opaque or fully transparent. */
+function warnOnPartialAlpha({ pixels }: DecodedFrame, file: string) {
+  let partial = 0;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] > 0 && pixels[i] < 255) partial++;
+  }
+  if (partial > 0) {
+    console.warn(`${file}: ${partial} semi-transparent pixel(s)`);
+  }
+}
+
+async function main() {
+  const clips = await readSourceFrames();
+  if (clips.size === 0) {
+    throw new Error(`No frames found in ${SOURCE_DIR}`);
+  }
+
+  const clipNames = [...clips.keys()].sort();
+  const columns = Math.max(...[...clips.values()].map((f) => f.length));
+
+  let frameSize: { width: number; height: number } | undefined;
+  const composites: OverlayOptions[] = [];
+  const manifest: SpriteManifest = {
+    image: `/sprites/${CHARACTER}.png`,
+    frameWidth: 0,
+    frameHeight: 0,
+    clips: {},
+  };
+
+  for (const [row, clip] of clipNames.entries()) {
+    const frames: SpriteFrame[] = [];
+
+    for (const [column, source] of clips.get(clip)!.entries()) {
+      const decoded = await decode(source.file);
+      frameSize ??= { width: decoded.width, height: decoded.height };
+      if (
+        decoded.width !== frameSize.width ||
+        decoded.height !== frameSize.height
+      ) {
+        throw new Error(
+          `${source.file} is ${decoded.width}x${decoded.height}, expected ${frameSize.width}x${frameSize.height}`,
+        );
+      }
+      warnOnPartialAlpha(decoded, source.file);
+
+      const x = column * frameSize.width;
+      const y = row * frameSize.height;
+      composites.push({ input: source.file, left: x, top: y });
+      frames.push({ x, y, staffTip: findStaffTip(decoded, source.file) });
+    }
+
+    manifest.clips[clip] = frames;
+  }
+
+  manifest.frameWidth = frameSize!.width;
+  manifest.frameHeight = frameSize!.height;
+
+  await mkdir(join('public', 'sprites'), { recursive: true });
+  await sharp({
+    create: {
+      width: columns * frameSize!.width,
+      height: clipNames.length * frameSize!.height,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite(composites)
+    .png()
+    .toFile(SHEET_PATH);
+
+  await writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  console.log(
+    `Packed ${composites.length} frames in ${clipNames.length} clip(s) into ${SHEET_PATH}`,
+  );
+}
+
+await main();

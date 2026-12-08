@@ -3,6 +3,7 @@ import { Inter, Roboto_Serif, Source_Code_Pro } from 'next/font/google';
 import Providers from './providers';
 
 import Header from '@components/Header';
+import Wizard from '@components/Wizard';
 
 import './globals.css';
 
@@ -43,6 +44,7 @@ export default function RootLayout({
             <Header />
           </div>
           {children}
+          <Wizard />
         </Providers>
       </body>
     </html>

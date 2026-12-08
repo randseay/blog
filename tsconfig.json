@@ -14,6 +14,7 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    "types": ["bun"],
     "plugins": [
       {
         "name": "next"
@@ -22,7 +23,8 @@
     "paths": {
       "@articles/*": ["./src/app/articles/*"],
       "@components/*": ["./src/app/components/*"],
-      "@hooks/*": ["./src/app/hooks/*"]
+      "@hooks/*": ["./src/app/hooks/*"],
+      "@wizard/*": ["./src/wizard/*"]
     }
   },
   "include": [

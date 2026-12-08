@@ -1,0 +1,67 @@
+'use client';
+
+import { useTheme } from 'next-themes';
+import { useEffect, useRef } from 'react';
+
+import type { Game } from '@wizard/game';
+
+/** Starts the game once the browser is idle so it never competes with page load. */
+function whenIdle(callback: () => void) {
+  if ('requestIdleCallback' in window) {
+    const handle = requestIdleCallback(callback);
+    return () => cancelIdleCallback(handle);
+  }
+  const handle = setTimeout(callback, 200);
+  return () => clearTimeout(handle);
+}
+
+export default function Wizard() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const gameRef = useRef<Game | null>(null);
+  const darkRef = useRef(false);
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme === 'dark';
+
+  useEffect(() => {
+    darkRef.current = dark;
+    gameRef.current?.setDarkMode(dark);
+  }, [dark]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let disposed = false;
+
+    const cancelIdle = whenIdle(async () => {
+      const { createGame } = await import('@wizard/game');
+      const game = await createGame({
+        canvas,
+        darkMode: darkRef.current,
+      }).catch(
+        // He's decorative. If the sprite sheet fails to load, the page carries on without him.
+        () => null,
+      );
+      if (!game) return;
+      if (disposed) {
+        game.destroy();
+        return;
+      }
+      gameRef.current = game;
+    });
+
+    return () => {
+      disposed = true;
+      cancelIdle();
+      gameRef.current?.destroy();
+      gameRef.current = null;
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-40 h-full w-full print:hidden"
+    />
+  );
+}
