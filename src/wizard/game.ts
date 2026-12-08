@@ -5,7 +5,7 @@ import manifestJson from './assets/wizard.sprites.json';
 import type { EventBus } from './engine/events';
 import { FixedStepLoop } from './engine/loop';
 import type { Vec2 } from './engine/vector';
-import { Wizard } from './entities/wizard';
+import { Wizard, type WizardTuning } from './entities/wizard';
 import { KeyboardInput } from './input/keyboard';
 import { PointerInput } from './input/pointer';
 import { loadSnapshot, saveSnapshot } from './persistence';
@@ -31,6 +31,9 @@ export interface Game {
   setDarkMode(dark: boolean): void;
   /** Wizard mode: the keyboard steers him instead of him wandering. */
   setControlled(controlled: boolean): void;
+  getTuning(): WizardTuning;
+  /** Live-adjusts how he moves. Used by the dev tuning panel. */
+  setTuning(tuning: WizardTuning): void;
   destroy(): void;
 }
 
@@ -116,7 +119,10 @@ export async function createGame({
 
   const loop = new FixedStepLoop({
     update: (step) => {
-      if (wizard.state === 'controlled') wizard.intent = keyboard.move;
+      if (wizard.state === 'controlled') {
+        wizard.intent = keyboard.move;
+        wizard.running = keyboard.running;
+      }
       world.update(step);
     },
     render: (alpha) => {
@@ -146,6 +152,10 @@ export async function createGame({
 
   return {
     events: world.events,
+    getTuning: () => ({ ...wizard.tuning }),
+    setTuning(next) {
+      wizard.tuning = { ...next };
+    },
     setDarkMode(next) {
       dark = next;
       wizard.setLight(next);

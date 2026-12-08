@@ -25,7 +25,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     blocked: () => false,
     ...overrides,
   };
-  return new Wizard({
+  const wizard = new Wizard({
     clips: createClipLibrary(manifest),
     environment,
     artScale: 2,
@@ -34,6 +34,14 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
     snapshot: { x: 400, y: 300, facing: 'front' },
     lightOn: false,
   });
+  // Pinned so tuning the defaults doesn't break the math in these tests.
+  wizard.tuning = {
+    walkSpeed: 60,
+    controlSpeed: 120,
+    runSpeed: 240,
+    strideSpeed: 60,
+  };
+  return wizard;
 }
 
 describe('facingFor', () => {
@@ -122,8 +130,54 @@ describe('controlled', () => {
     wizard.setControlled(true);
     wizard.intent = { x: 1, y: 0 };
     const first = wizard.parts(1).sprite.frame;
-    wizard.update(0.15);
+    wizard.update(0.1);
     expect(wizard.parts(1).sprite.frame).not.toBe(first);
+  });
+});
+
+describe('tuning', () => {
+  test('uses the tuned steering speed', () => {
+    const wizard = createWizard();
+    wizard.tuning.controlSpeed = 200;
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.update(0.5);
+    expect(wizard.position.x).toBe(500);
+  });
+
+  test('plays the walk cycle faster when he moves faster', () => {
+    const slow = createWizard();
+    const fast = createWizard();
+    fast.tuning.controlSpeed = slow.tuning.controlSpeed * 2;
+    for (const wizard of [slow, fast]) {
+      wizard.setControlled(true);
+      wizard.intent = { x: 1, y: 0 };
+    }
+    // Walk frames are 0.1s at stride speed. Rate is sqrt(speed / stride):
+    // about 1.41x for slow and 2x for fast here.
+    slow.update(0.06);
+    fast.update(0.06);
+    expect(slow.parts(1).sprite.frame.x).toBe(0);
+    expect(fast.parts(1).sprite.frame.x).toBe(32);
+  });
+});
+
+describe('running', () => {
+  test('runs at run speed while running', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.running = true;
+    wizard.update(0.5);
+    expect(wizard.position.x).toBe(520);
+  });
+
+  test('stops running when control ends', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.running = true;
+    wizard.setControlled(false);
+    expect(wizard.running).toBe(false);
   });
 });
 
