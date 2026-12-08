@@ -33,34 +33,3 @@ export function LinkedIn({ className }: IconProps) {
     </svg>
   );
 }
-
-/** Pixel art hat, drawn on a 12x12 grid. */
-const WIZARD_HAT = [
-  '......##....',
-  '.....##.....',
-  '.....###....',
-  '....####....',
-  '....#####...',
-  '...######...',
-  '...#######..',
-  '..########..',
-  '############',
-  '.##########.',
-];
-
-const WIZARD_HAT_PATH = WIZARD_HAT.flatMap((row, y) =>
-  [...row].map((cell, x) => (cell === '#' ? `M${x} ${y + 1}h1v1h-1z` : '')),
-).join('');
-
-export function WizardHat({ className }: IconProps) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 12 12"
-      shapeRendering="crispEdges"
-      className={className}
-    >
-      <path fill="currentColor" d={WIZARD_HAT_PATH} />
-    </svg>
-  );
-}

@@ -13,8 +13,8 @@ export interface WizardTuning {
   walkSpeed: number;
   /** How fast he moves when you steer him. */
   controlSpeed: number;
-  /** How fast he moves when you steer him while holding Shift. */
-  runSpeed: number;
+  /** Holding Shift multiplies steering speed by this. Always at least 1. */
+  runFactor: number;
   /** The speed the walk cycle plays at its drawn timing. */
   strideSpeed: number;
   /**
@@ -31,7 +31,7 @@ export interface WizardTuning {
 export const DEFAULT_TUNING: Readonly<WizardTuning> = {
   walkSpeed: 60,
   controlSpeed: 240,
-  runSpeed: 360,
+  runFactor: 1.5,
   strideSpeed: 60,
   scrollEdge: 0.25,
   reach: 40,
@@ -417,8 +417,8 @@ export class Wizard implements Entity {
 
   /** How fast you're moving him right now. Running is never slower. */
   get steeringSpeed() {
-    const { controlSpeed, runSpeed } = this.tuning;
-    return this.running ? Math.max(runSpeed, controlSpeed) : controlSpeed;
+    const { controlSpeed, runFactor } = this.tuning;
+    return this.running ? controlSpeed * Math.max(1, runFactor) : controlSpeed;
   }
 
   /** The walk cycle keeps pace with how fast he's moving. */

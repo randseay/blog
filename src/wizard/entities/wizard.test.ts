@@ -12,6 +12,8 @@ const frame = {
 };
 const manifest: SpriteManifest = {
   image: '',
+  width: 64,
+  height: 32,
   frameWidth: 32,
   frameHeight: 32,
   clips: { 'walk-front': [frame, { ...frame, x: 32 }] },
@@ -40,7 +42,7 @@ function createWizard(overrides: Partial<WizardEnvironment> = {}) {
   wizard.tuning = {
     walkSpeed: 60,
     controlSpeed: 120,
-    runSpeed: 240,
+    runFactor: 2,
     strideSpeed: 60,
     scrollEdge: 0.25,
     reach: 40,
@@ -179,7 +181,7 @@ describe('running', () => {
 
   test('never runs slower than steering', () => {
     const wizard = createWizard();
-    wizard.tuning.runSpeed = 100;
+    wizard.tuning.runFactor = 0.5;
     wizard.setControlled(true);
     wizard.intent = { x: 1, y: 0 };
     wizard.running = true;

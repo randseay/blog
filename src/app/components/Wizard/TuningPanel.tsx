@@ -27,12 +27,12 @@ const SLIDERS: {
     format: speed,
   },
   {
-    key: 'runSpeed',
-    label: 'Run speed (Shift)',
-    min: 40,
-    max: 800,
-    step: 5,
-    format: speed,
+    key: 'runFactor',
+    label: 'Run (Shift)',
+    min: 1.1,
+    max: 3,
+    step: 0.1,
+    format: (value) => `${value.toFixed(1)}x steering`,
   },
   {
     key: 'walkSpeed',
@@ -152,7 +152,8 @@ export default function TuningPanel({
       ))}
       <p className="text-gray-300">
         Walk cycle vs drawn speed: steer {rate(tuning.controlSpeed)}, run{' '}
-        {rate(tuning.runSpeed)}, stroll {rate(tuning.walkSpeed)}
+        {rate(tuning.controlSpeed * tuning.runFactor)}, stroll{' '}
+        {rate(tuning.walkSpeed)}
       </p>
       <div className="flex gap-2">
         <button

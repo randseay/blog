@@ -1,5 +1,7 @@
 {
   "image": "/sprites/wizard.png",
+  "width": 288,
+  "height": 32,
   "frameWidth": 32,
   "frameHeight": 32,
   "clips": {
