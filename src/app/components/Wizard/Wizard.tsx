@@ -5,6 +5,9 @@ import { useEffect, useRef } from 'react';
 
 import type { Game } from '@wizard/game';
 
+import WizardModeDialog from './WizardModeDialog';
+import { useWizard } from './WizardProvider';
+
 /** Starts the game once the browser is idle so it never competes with page load. */
 function whenIdle(callback: () => void) {
   if ('requestIdleCallback' in window) {
@@ -19,6 +22,8 @@ export default function Wizard() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
   const darkRef = useRef(false);
+  const controllingRef = useRef(false);
+  const { controlling, setControlling, setReady } = useWizard();
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
 
@@ -26,6 +31,11 @@ export default function Wizard() {
     darkRef.current = dark;
     gameRef.current?.setDarkMode(dark);
   }, [dark]);
+
+  useEffect(() => {
+    controllingRef.current = controlling;
+    gameRef.current?.setControlled(controlling);
+  }, [controlling]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +47,7 @@ export default function Wizard() {
       const game = await createGame({
         canvas,
         darkMode: darkRef.current,
+        onActivate: () => setControlling(true),
       }).catch(
         // He's decorative. If the sprite sheet fails to load, the page carries on without him.
         () => null,
@@ -46,7 +57,9 @@ export default function Wizard() {
         game.destroy();
         return;
       }
+      game.setControlled(controllingRef.current);
       gameRef.current = game;
+      setReady(true);
     });
 
     return () => {
@@ -54,14 +67,20 @@ export default function Wizard() {
       cancelIdle();
       gameRef.current?.destroy();
       gameRef.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [setReady, setControlling]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-40 h-full w-full print:hidden"
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-40 h-full w-full print:hidden"
+      />
+      {controlling && (
+        <WizardModeDialog onClose={() => setControlling(false)} />
+      )}
+    </>
   );
 }

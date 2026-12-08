@@ -7,6 +7,8 @@ import type { LightDraw, SpriteDraw } from '../render/renderer';
 
 /** Walking speed in CSS pixels per second. */
 const WALK_SPEED = 60;
+/** Speed when you're steering, a bit brisker than his stroll. */
+const CONTROL_SPEED = 120;
 /** Seconds the light takes to fully turn on or off. */
 const LIGHT_FADE = 0.4;
 /** Light bubble radius in art pixels. */
@@ -24,7 +26,7 @@ export interface WorldBounds {
 
 export interface WizardEnvironment {
   bounds(): WorldBounds;
-  /** When true he stands still and doesn't animate. */
+  /** When true he doesn't wander or animate on his own. */
   reducedMotion(): boolean;
   random(): number;
 }
@@ -35,7 +37,7 @@ export interface WizardSnapshot {
   facing: Direction;
 }
 
-type WizardState = 'idle' | 'walk';
+type WizardState = 'idle' | 'walk' | 'controlled';
 
 interface Context {
   wizard: Wizard;
@@ -85,6 +87,30 @@ const states: States<WizardState, Context> = {
       }
     },
   },
+  controlled: {
+    enter({ wizard }) {
+      wizard.target = null;
+      wizard.play('idle');
+    },
+    update({ wizard }, step) {
+      const { intent } = wizard;
+      if (intent.x === 0 && intent.y === 0) {
+        wizard.play('idle');
+        return;
+      }
+      wizard.play('walk');
+      wizard.face(facingFor(intent, wizard.facing));
+      wizard.moveTo(
+        vec(
+          wizard.position.x + intent.x * CONTROL_SPEED * step,
+          wizard.position.y + intent.y * CONTROL_SPEED * step,
+        ),
+      );
+    },
+    exit({ wizard }) {
+      wizard.intent = vec(0, 0);
+    },
+  },
 };
 
 /**
@@ -97,6 +123,8 @@ export class Wizard {
   previous: Vec2;
   facing: Direction;
   target: Vec2 | null = null;
+  /** Unit-length direction you're steering him, when controlled. */
+  intent: Vec2 = vec(0, 0);
   restTimer = 0;
   #light = 0;
   #lightTarget = 0;
@@ -163,6 +191,17 @@ export class Wizard {
     this.#animation.play(this.#clips(this.#action, direction));
   }
 
+  /** Hands control to the player, or back to his own wandering. */
+  setControlled(controlled: boolean) {
+    if (controlled === (this.state === 'controlled')) return;
+    this.#machine.transition(controlled ? 'controlled' : 'idle');
+  }
+
+  /** Moves him, kept fully on screen. */
+  moveTo(point: Vec2) {
+    this.position = this.#clampToBounds(point);
+  }
+
   setLight(on: boolean) {
     this.#lightTarget = on ? 1 : 0;
   }
@@ -189,7 +228,10 @@ export class Wizard {
   update(step: number) {
     this.previous = this.position;
     this.#machine.update(step);
-    if (!this.#environment.reducedMotion()) this.#animation.update(step);
+    // Reduced motion stops motion he does on his own, not motion you ask for.
+    if (this.state === 'controlled' || !this.#environment.reducedMotion()) {
+      this.#animation.update(step);
+    }
 
     const fade = this.#environment.reducedMotion() ? 1 : step / LIGHT_FADE;
     this.#light =
