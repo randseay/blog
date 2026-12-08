@@ -7,16 +7,73 @@ import type { Game } from '@wizard/game';
 
 const STORAGE_KEY = 'wizard:tuning';
 
+const speed = (value: number) => `${value} px/s`;
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+
 const SLIDERS: {
   key: keyof WizardTuning;
   label: string;
   min: number;
   max: number;
+  step: number;
+  format(value: number): string;
 }[] = [
-  { key: 'controlSpeed', label: 'Steering speed', min: 40, max: 500 },
-  { key: 'runSpeed', label: 'Run speed (Shift)', min: 40, max: 800 },
-  { key: 'walkSpeed', label: 'Stroll speed', min: 20, max: 300 },
-  { key: 'strideSpeed', label: 'Stride speed', min: 20, max: 300 },
+  {
+    key: 'controlSpeed',
+    label: 'Steering speed',
+    min: 40,
+    max: 500,
+    step: 5,
+    format: speed,
+  },
+  {
+    key: 'runSpeed',
+    label: 'Run speed (Shift)',
+    min: 40,
+    max: 800,
+    step: 5,
+    format: speed,
+  },
+  {
+    key: 'walkSpeed',
+    label: 'Stroll speed',
+    min: 20,
+    max: 300,
+    step: 5,
+    format: speed,
+  },
+  {
+    key: 'strideSpeed',
+    label: 'Stride speed',
+    min: 20,
+    max: 300,
+    step: 5,
+    format: speed,
+  },
+  {
+    key: 'scrollEdge',
+    label: 'Scroll edge',
+    min: 0.05,
+    max: 0.45,
+    step: 0.05,
+    format: percent,
+  },
+  {
+    key: 'reach',
+    label: 'Reach',
+    min: 10,
+    max: 120,
+    step: 5,
+    format: (value) => `${value} px`,
+  },
+  {
+    key: 'lightRadius',
+    label: 'Light radius',
+    min: 6,
+    max: 48,
+    step: 1,
+    format: (value) => `${value} art px`,
+  },
 ];
 
 function loadSaved(): Partial<WizardTuning> {
@@ -89,16 +146,16 @@ export default function TuningPanel({
           ×
         </button>
       </div>
-      {SLIDERS.map(({ key, label, min, max }) => (
+      {SLIDERS.map(({ key, label, min, max, step, format }) => (
         <label key={key} className="block">
           <span className="flex justify-between">
-            {label} <span className="font-mono">{tuning[key]} px/s</span>
+            {label} <span className="font-mono">{format(tuning[key])}</span>
           </span>
           <input
             type="range"
             min={min}
             max={max}
-            step={5}
+            step={step}
             value={tuning[key]}
             onChange={(event) => update(key, Number(event.target.value))}
             // Hand the arrow keys back to the wizard after a drag.

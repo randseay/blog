@@ -17,6 +17,15 @@ export interface WizardTuning {
   runSpeed: number;
   /** The speed the walk cycle plays at its drawn timing. */
   strideSpeed: number;
+  /**
+   * Fraction of the viewport at the top and bottom where steering him further
+   * scrolls the page instead of moving him, like a camera following him.
+   */
+  scrollEdge: number;
+  /** How close (CSS pixels) his body has to be to something to use it. */
+  reach: number;
+  /** Staff light radius, in art pixels. */
+  lightRadius: number;
 }
 
 export const DEFAULT_TUNING: Readonly<WizardTuning> = {
@@ -24,6 +33,9 @@ export const DEFAULT_TUNING: Readonly<WizardTuning> = {
   controlSpeed: 240,
   runSpeed: 360,
   strideSpeed: 60,
+  scrollEdge: 0.25,
+  reach: 40,
+  lightRadius: 22,
 };
 
 /**
@@ -35,8 +47,6 @@ export const strideRate = (speed: number, strideSpeed: number) =>
   Math.sqrt(speed / strideSpeed);
 /** Seconds the light takes to fully turn on or off. */
 const LIGHT_FADE = 0.4;
-/** Light bubble radius in art pixels. */
-const LIGHT_RADIUS = 22;
 /** How long he lingers between strolls, in seconds. */
 const IDLE_MIN = 1.5;
 const IDLE_MAX = 4;
@@ -62,6 +72,8 @@ export interface WizardEnvironment {
   random(): number;
   /** Whether his feet would overlap something he can't walk over. */
   blocked(feet: Rect): boolean;
+  /** Scrolls the page by up to `dy` CSS pixels; returns how far it went. */
+  scroll(dy: number): number;
 }
 
 export interface WizardSnapshot {
@@ -159,7 +171,7 @@ const states: States<WizardState, Context> = {
       wizard.target = null;
       wizard.play('idle');
     },
-    update({ wizard }, step) {
+    update({ wizard, environment }, step) {
       const { intent } = wizard;
       if (intent.x === 0 && intent.y === 0) {
         wizard.play('idle');
@@ -167,11 +179,13 @@ const states: States<WizardState, Context> = {
       }
       wizard.play('walk');
       wizard.face(facingFor(intent, wizard.facing));
+      const dx = intent.x * wizard.steeringSpeed * step;
+      // Near the top or bottom, the page scrolls first. Whatever it can't
+      // scroll (at the end of the page) moves him instead.
+      const dy = intent.y * wizard.steeringSpeed * step;
+      const scrolled = wizard.inScrollZone(dy) ? environment.scroll(dy) : 0;
       wizard.moveTo(
-        vec(
-          wizard.position.x + intent.x * wizard.steeringSpeed * step,
-          wizard.position.y + intent.y * wizard.steeringSpeed * step,
-        ),
+        vec(wizard.position.x + dx, wizard.position.y + dy - scrolled),
       );
     },
     exit({ wizard }) {
@@ -313,6 +327,15 @@ export class Wizard implements Entity {
     this.position = next;
   }
 
+  /** Whether moving `dy` vertically should scroll the page instead. */
+  inScrollZone(dy: number) {
+    const { height } = this.#environment.bounds();
+    const edge = this.tuning.scrollEdge;
+    if (dy > 0) return this.position.y > height * (1 - edge);
+    if (dy < 0) return this.position.y - this.#size.y < height * edge;
+    return false;
+  }
+
   /** Where his body is, for proximity checks. */
   get center(): Vec2 {
     return vec(this.position.x, this.position.y - this.#size.y / 2);
@@ -382,7 +405,7 @@ export class Wizard implements Entity {
           topLeft.x + frame.staffTip.x * this.#artScale,
           topLeft.y + frame.staffTip.y * this.#artScale,
         ),
-        radius: LIGHT_RADIUS,
+        radius: this.tuning.lightRadius,
         intensity: this.#light,
       },
     };

@@ -151,3 +151,8 @@ a[data-wizard-target]:not([class*='rounded']) {
     background-color: var(--color-blue-200);
   }
 }
+
+/* Room below the content so the wizard mode control bar never covers it. */
+html:has(.wizard-mode-frame[open]) body {
+  padding-bottom: 4rem;
+}
