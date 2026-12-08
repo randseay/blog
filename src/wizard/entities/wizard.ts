@@ -1,6 +1,8 @@
 import type { Action, ClipLibrary, Direction } from '../assets/clips';
 import type { SpriteFrame } from '../assets/types';
 import { AnimationPlayer } from '../engine/animation';
+import type { Entity, SceneBuilder } from '../engine/entity';
+import type { Rect } from '../engine/rect';
 import { StateMachine, type States } from '../engine/state-machine';
 import { clamp, lerp, moveToward, sub, vec, type Vec2 } from '../engine/vector';
 import type { LightDraw, SpriteDraw } from '../render/renderer';
@@ -18,6 +20,11 @@ const IDLE_MIN = 1.5;
 const IDLE_MAX = 4;
 /** Farthest a single stroll goes, in CSS pixels. */
 const STROLL_MAX = 360;
+/** How many random spots to try before giving up on a stroll. */
+const STROLL_ATTEMPTS = 8;
+/** The part of him that collides: his feet, in art pixels. */
+const FEET_WIDTH = 14;
+const FEET_HEIGHT = 4;
 
 export interface WorldBounds {
   width: number;
@@ -29,6 +36,8 @@ export interface WizardEnvironment {
   /** When true he doesn't wander or animate on his own. */
   reducedMotion(): boolean;
   random(): number;
+  /** Whether his feet would overlap something he can't walk over. */
+  blocked(feet: Rect): boolean;
 }
 
 export interface WizardSnapshot {
@@ -64,7 +73,8 @@ const states: States<WizardState, Context> = {
       wizard.restTimer -= step;
       if (wizard.restTimer <= 0) {
         wizard.target = wizard.pickStroll();
-        return 'walk';
+        if (wizard.target) return 'walk';
+        wizard.restTimer = IDLE_MIN;
       }
     },
   },
@@ -74,14 +84,16 @@ const states: States<WizardState, Context> = {
     },
     update({ wizard, environment }, step) {
       if (environment.reducedMotion() || !wizard.target) return 'idle';
-      const next = moveToward(
-        wizard.position,
-        wizard.target,
-        WALK_SPEED * step,
-      );
-      wizard.face(facingFor(sub(next, wizard.position), wizard.facing));
-      wizard.position = next;
-      if (next.x === wizard.target.x && next.y === wizard.target.y) {
+      const before = wizard.position;
+      const next = moveToward(before, wizard.target, WALK_SPEED * step);
+      wizard.face(facingFor(sub(next, before), wizard.facing));
+      wizard.moveTo(next);
+      const arrived =
+        wizard.position.x === wizard.target.x &&
+        wizard.position.y === wizard.target.y;
+      const stuck =
+        wizard.position.x === before.x && wizard.position.y === before.y;
+      if (arrived || stuck) {
         wizard.target = null;
         return 'idle';
       }
@@ -117,7 +129,7 @@ const states: States<WizardState, Context> = {
  * The wizard. Position is his feet, in viewport CSS pixels, so he stays put
  * while the page scrolls underneath him.
  */
-export class Wizard {
+export class Wizard implements Entity {
   position: Vec2;
   /** Position at the previous step, for render interpolation. */
   previous: Vec2;
@@ -197,25 +209,49 @@ export class Wizard {
     this.#machine.transition(controlled ? 'controlled' : 'idle');
   }
 
-  /** Moves him, kept fully on screen. */
+  /**
+   * Moves him toward `point`, kept on screen and off obstacles. Each axis is
+   * tried separately so he slides along an edge instead of sticking to it.
+   */
   moveTo(point: Vec2) {
-    this.position = this.#clampToBounds(point);
+    const env = this.#environment;
+    // If the page scrolled an obstacle onto him, let him walk out of it.
+    if (env.blocked(this.#feet(this.position))) {
+      this.position = this.#clampToBounds(point);
+      return;
+    }
+    let next = this.position;
+    const alongX = this.#clampToBounds(vec(point.x, next.y));
+    if (!env.blocked(this.#feet(alongX))) next = alongX;
+    const alongY = this.#clampToBounds(vec(next.x, point.y));
+    if (!env.blocked(this.#feet(alongY))) next = alongY;
+    this.position = next;
+  }
+
+  /** Where his body is, for proximity checks. */
+  get center(): Vec2 {
+    return vec(this.position.x, this.position.y - this.#size.y / 2);
   }
 
   setLight(on: boolean) {
     this.#lightTarget = on ? 1 : 0;
   }
 
-  /** A random nearby point that keeps him fully on screen. */
-  pickStroll(): Vec2 {
-    const angle = this.#environment.random() * Math.PI * 2;
-    const distance = (0.3 + this.#environment.random() * 0.7) * STROLL_MAX;
-    return this.#clampToBounds(
-      vec(
-        this.position.x + Math.cos(angle) * distance,
-        this.position.y + Math.sin(angle) * distance,
-      ),
-    );
+  /** A random nearby open spot on screen, or null if none turned up. */
+  pickStroll(): Vec2 | null {
+    const env = this.#environment;
+    for (let attempt = 0; attempt < STROLL_ATTEMPTS; attempt++) {
+      const angle = env.random() * Math.PI * 2;
+      const distance = (0.3 + env.random() * 0.7) * STROLL_MAX;
+      const target = this.#clampToBounds(
+        vec(
+          this.position.x + Math.cos(angle) * distance,
+          this.position.y + Math.sin(angle) * distance,
+        ),
+      );
+      if (!env.blocked(this.#feet(target))) return target;
+    }
+    return null;
   }
 
   /** Keeps him on screen after the viewport changes size. */
@@ -240,8 +276,14 @@ export class Wizard {
         : Math.max(this.#light - fade, this.#lightTarget);
   }
 
+  draw(alpha: number, scene: SceneBuilder) {
+    const { sprite, light } = this.parts(alpha);
+    scene.sprites.push(sprite);
+    scene.lights.push(light);
+  }
+
   /** What to draw, interpolated `alpha` of the way to the current step. */
-  draw(alpha: number): { sprite: SpriteDraw; light: LightDraw } {
+  parts(alpha: number): { sprite: SpriteDraw; light: LightDraw } {
     const feet = lerp(this.previous, this.position, alpha);
     const { x: width, y: height } = this.#size;
     const topLeft = vec(feet.x - width / 2, feet.y - height);
@@ -262,6 +304,17 @@ export class Wizard {
 
   snapshot(): WizardSnapshot {
     return { x: this.position.x, y: this.position.y, facing: this.facing };
+  }
+
+  #feet(position: Vec2): Rect {
+    const width = FEET_WIDTH * this.#artScale;
+    const height = FEET_HEIGHT * this.#artScale;
+    return {
+      x: position.x - width / 2,
+      y: position.y - height,
+      width,
+      height,
+    };
   }
 
   #spawnPoint(): Vec2 {

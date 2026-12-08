@@ -2,12 +2,16 @@ import { alphaMaskFromImage } from './assets/alpha-mask';
 import { createClipLibrary } from './assets/clips';
 import type { SpriteManifest } from './assets/types';
 import manifestJson from './assets/wizard.sprites.json';
+import type { EventBus } from './engine/events';
 import { FixedStepLoop } from './engine/loop';
-import { Wizard, type WizardEnvironment } from './entities/wizard';
+import type { Vec2 } from './engine/vector';
+import { Wizard } from './entities/wizard';
 import { KeyboardInput } from './input/keyboard';
 import { PointerInput } from './input/pointer';
 import { loadSnapshot, saveSnapshot } from './persistence';
 import { Canvas2DRenderer } from './render/canvas2d';
+import { DomPageSource } from './world/page';
+import { World, type WorldEvents } from './world/world';
 
 const manifest: SpriteManifest = manifestJson;
 
@@ -16,7 +20,11 @@ const ART_SCALE = 3;
 /** How lit the wizard is in dark mode away from his staff. */
 const DARK_AMBIENT = 0.55;
 
+export type { WorldEvents as GameEvents };
+
 export interface Game {
+  /** What happens in the world, for the page to react to. */
+  events: EventBus<WorldEvents>;
   setDarkMode(dark: boolean): void;
   /** Wizard mode: the keyboard steers him instead of him wandering. */
   setControlled(controlled: boolean): void;
@@ -30,27 +38,42 @@ async function loadImage(src: string) {
   return image;
 }
 
-/** Wires the engine to the browser: canvas, timing, storage, and preferences. */
+/**
+ * Wires the engine to the browser: canvas, timing, input, storage, and
+ * preferences. Game behavior lives in the world and its entities.
+ */
 export async function createGame({
   canvas,
   darkMode,
-  onActivate,
 }: {
   canvas: HTMLCanvasElement;
   darkMode: boolean;
-  /** Called when someone clicks the wizard. */
-  onActivate(): void;
 }): Promise<Game> {
   const sheet = await loadImage(manifest.image);
   const mask = alphaMaskFromImage(sheet);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let dark = darkMode;
 
-  const environment: WizardEnvironment = {
-    bounds: () => ({ width: canvas.clientWidth, height: canvas.clientHeight }),
-    reducedMotion: () => reducedMotion.matches,
-    random: Math.random,
-  };
+  const page = new DomPageSource();
+  const world = new World(page);
+
+  const wizard = new Wizard({
+    clips: createClipLibrary(manifest),
+    environment: world.environment({
+      bounds: () => ({
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+      }),
+      reducedMotion: () => reducedMotion.matches,
+      random: Math.random,
+    }),
+    artScale: ART_SCALE,
+    frameWidth: manifest.frameWidth,
+    frameHeight: manifest.frameHeight,
+    snapshot: loadSnapshot(sessionStorage),
+    lightOn: dark,
+  });
+  world.setWizard(wizard);
 
   const renderer = new Canvas2DRenderer({
     canvas,
@@ -59,7 +82,6 @@ export async function createGame({
     frameHeight: manifest.frameHeight,
     artScale: ART_SCALE,
   });
-
   const resize = () => {
     renderer.resize({
       width: canvas.clientWidth,
@@ -69,39 +91,33 @@ export async function createGame({
   };
   resize();
 
-  const wizard = new Wizard({
-    clips: createClipLibrary(manifest),
-    environment,
-    artScale: ART_SCALE,
-    frameWidth: manifest.frameWidth,
-    frameHeight: manifest.frameHeight,
-    snapshot: loadSnapshot(sessionStorage),
-    lightOn: dark,
+  const keyboard = new KeyboardInput((action) => {
+    if (action === 'interact') world.interact();
   });
 
-  const keyboard = new KeyboardInput();
-  const pointer = new PointerInput(({ x, y }) => {
-    const { frame, position } = wizard.draw(1).sprite;
+  /** Pixel-accurate: only his opaque pixels count, not his whole frame. */
+  const hitsWizard = ({ x, y }: Vec2) => {
+    const { frame, position } = wizard.parts(1).sprite;
     const artX = (x - position.x) / ART_SCALE;
     const artY = (y - position.y) / ART_SCALE;
-    if (artX < 0 || artY < 0) return false;
-    if (artX >= manifest.frameWidth || artY >= manifest.frameHeight)
-      return false;
-    return mask.isOpaque(frame.x + artX, frame.y + artY);
-  }, onActivate);
+    const inFrame =
+      artX >= 0 &&
+      artY >= 0 &&
+      artX < manifest.frameWidth &&
+      artY < manifest.frameHeight;
+    return inFrame && mask.isOpaque(frame.x + artX, frame.y + artY);
+  };
+  const pointer = new PointerInput(hitsWizard, () =>
+    world.events.emit('activate', undefined),
+  );
 
   const loop = new FixedStepLoop({
     update: (step) => {
       if (wizard.state === 'controlled') wizard.intent = keyboard.move;
-      wizard.update(step);
+      world.update(step);
     },
     render: (alpha) => {
-      const { sprite, light } = wizard.draw(alpha);
-      renderer.render({
-        sprites: [sprite],
-        lights: [light],
-        ambient: dark ? DARK_AMBIENT : 1,
-      });
+      renderer.render(world.draw(alpha, dark ? DARK_AMBIENT : 1));
     },
   });
 
@@ -126,6 +142,7 @@ export async function createGame({
   loop.start();
 
   return {
+    events: world.events,
     setDarkMode(next) {
       dark = next;
       wizard.setLight(next);
@@ -141,6 +158,8 @@ export async function createGame({
       loop.stop();
       keyboard.detach();
       pointer.destroy();
+      page.destroy();
+      world.destroy();
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       removeEventListener('pagehide', save);

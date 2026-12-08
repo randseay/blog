@@ -12,6 +12,14 @@ const BINDINGS: Record<string, Vec2> = {
   KeyD: vec(1, 0),
 };
 
+export type KeyAction = 'interact';
+
+/** Keys that fire once per press rather than being held. */
+const ACTIONS: Record<string, KeyAction> = {
+  KeyE: 'interact',
+  Enter: 'interact',
+};
+
 /** Unit-length move direction for the held keys, so diagonals aren't faster. */
 export function moveIntent(held: Iterable<string>): Vec2 {
   let x = 0;
@@ -29,10 +37,15 @@ export function moveIntent(held: Iterable<string>): Vec2 {
   return length === 0 ? vec(0, 0) : vec(x / length, y / length);
 }
 
-/** Tracks held movement keys while attached. */
+/** Tracks held movement keys and reports action presses while attached. */
 export class KeyboardInput {
   #held = new Set<string>();
   #target: Window | null = null;
+  #onAction: (action: KeyAction) => void;
+
+  constructor(onAction: (action: KeyAction) => void) {
+    this.#onAction = onAction;
+  }
 
   get move(): Vec2 {
     return moveIntent(this.#held);
@@ -58,6 +71,12 @@ export class KeyboardInput {
   #onKeyDown = (event: KeyboardEvent) => {
     // Leave browser and OS shortcuts alone.
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const action = ACTIONS[event.code];
+    if (action) {
+      event.preventDefault();
+      if (!event.repeat) this.#onAction(action);
+      return;
+    }
     if (!(event.code in BINDINGS)) return;
     // Arrow keys would otherwise scroll the page.
     event.preventDefault();

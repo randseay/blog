@@ -50,7 +50,8 @@ export default function WizardModeDialog({ onClose }: WizardModeDialogProps) {
       <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-gray-900/80 px-4 py-2 text-sm whitespace-nowrap text-white dark:bg-white/80 dark:text-gray-900">
         Move with <kbd className="font-mono font-semibold">WASD</kbd> or the{' '}
         <kbd className="font-mono font-semibold">arrow keys</kbd>. Press{' '}
-        <kbd className="font-mono font-semibold">Esc</kbd> to exit.
+        <kbd className="font-mono font-semibold">E</kbd> to open a highlighted
+        link, <kbd className="font-mono font-semibold">Esc</kbd> to exit.
       </p>
     </dialog>
   );
