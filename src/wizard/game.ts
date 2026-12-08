@@ -128,6 +128,7 @@ export async function createGame({
 
   const keyboard = new KeyboardInput((action) => {
     if (action === 'interact') world.interact();
+    if (action === 'ghost') wizard.ghost = !wizard.ghost;
   });
 
   /** Pixel-accurate: only his opaque pixels count, not his whole frame. */
