@@ -77,7 +77,9 @@ export class World {
     if (wizard?.state === 'controlled') {
       let nearest = REACH;
       for (const link of this.page.links()) {
-        const distance = distanceToRect(wizard.center, link.rect);
+        const distance = Math.min(
+          ...link.rects.map((rect) => distanceToRect(wizard.center, rect)),
+        );
         if (distance <= nearest) {
           nearest = distance;
           next = link;

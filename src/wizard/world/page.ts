@@ -2,7 +2,8 @@ import type { Rect } from '../engine/rect';
 
 /** A link on the page the wizard can walk up to and open. */
 export interface PageLink {
-  rect: Rect;
+  /** One rect per line box, so a link that wraps isn't one giant block. */
+  rects: readonly Rect[];
   href: string;
   highlight(on: boolean): void;
 }
@@ -19,10 +20,12 @@ const LINK_SELECTOR = 'a[href]';
 /** Set on the link he's next to; styled in `globals.css`. */
 const TARGET_ATTRIBUTE = 'data-wizard-target';
 
-const toRect = (element: Element): Rect => {
-  const { x, y, width, height } = element.getBoundingClientRect();
-  return { x, y, width, height };
-};
+const toRect = ({ x, y, width, height }: DOMRectReadOnly): Rect => ({
+  x,
+  y,
+  width,
+  height,
+});
 
 const isVisible = ({ x, y, width, height }: Rect) =>
   width > 0 &&
@@ -86,18 +89,18 @@ export class DomPageSource implements PageSource {
     this.#dirty = false;
 
     this.#obstacles = [...document.querySelectorAll(OBSTACLE_SELECTOR)]
-      .map(toRect)
+      .map((element) => toRect(element.getBoundingClientRect()))
       .filter(isVisible);
 
     this.#links = [
       ...document.querySelectorAll<HTMLAnchorElement>(LINK_SELECTOR),
     ]
       .map((element) => ({
-        rect: toRect(element),
+        rects: [...element.getClientRects()].map(toRect).filter(isVisible),
         href: element.href,
         highlight: (on: boolean) =>
           element.toggleAttribute(TARGET_ATTRIBUTE, on),
       }))
-      .filter((link) => isVisible(link.rect));
+      .filter((link) => link.rects.length > 0);
   }
 }

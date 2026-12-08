@@ -45,7 +45,7 @@ function fakeLink(href: string, x: number, y: number) {
   const calls: boolean[] = [];
   const link: PageLink = {
     href,
-    rect: { x, y, width: 40, height: 16 },
+    rects: [{ x, y, width: 40, height: 16 }],
     highlight: (on) => calls.push(on),
   };
   return { link, calls };
@@ -68,6 +68,22 @@ describe('World', () => {
     wizard.setControlled(false);
     world.update(1 / 60);
     expect(near.calls).toEqual([true, false]);
+  });
+
+  test('measures wrapped links by their line boxes, not their bounding box', () => {
+    // Ends one line on the far right and wraps to the far left of the next,
+    // so its bounding box would cover the wizard.
+    const wrapped = fakeLink('/wrapped', 0, 0);
+    wrapped.link.rects = [
+      { x: 700, y: 240, width: 80, height: 16 },
+      { x: 20, y: 262, width: 80, height: 16 },
+    ];
+    const near = fakeLink('/near', 430, 262);
+    const { world, wizard } = setup({ links: [wrapped.link, near.link] });
+
+    wizard.setControlled(true);
+    world.update(1 / 60);
+    expect(world.target).toBe(near.link);
   });
 
   test('interacting opens the highlighted link', () => {
