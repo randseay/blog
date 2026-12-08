@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { strideRate, type WizardTuning } from '@wizard/entities/wizard';
 import type { Game } from '@wizard/game';
 
-const STORAGE_KEY = 'wizard:tuning';
+import { clearTuning, saveTuning } from './tuningStorage';
 
 const speed = (value: number) => `${value} px/s`;
 const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -76,18 +76,6 @@ const SLIDERS: {
   },
 ];
 
-function loadSaved(): Partial<WizardTuning> {
-  try {
-    const parsed: unknown = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) ?? '{}',
-    );
-    return typeof parsed === 'object' && parsed !== null ? parsed : {};
-  } catch {
-    // Bad JSON from an older experiment. Start from the defaults.
-    return {};
-  }
-}
-
 /**
  * Sliders for how the wizard moves, opened with `wizard.tune()` in the
  * console. Values stick across reloads in this browser only; copy them into
@@ -100,10 +88,8 @@ export default function TuningPanel({
   game: Game;
   onClose(): void;
 }) {
-  const [tuning, setTuning] = useState<WizardTuning>(() => ({
-    ...game.getTuning(),
-    ...loadSaved(),
-  }));
+  // The game already applied any saved values when it loaded.
+  const [tuning, setTuning] = useState<WizardTuning>(() => game.getTuning());
 
   useEffect(() => {
     game.setTuning(tuning);
@@ -114,7 +100,7 @@ export default function TuningPanel({
     const next = { ...tuning, [key]: value };
     setTuning(next);
     setCopied(false);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    saveTuning(next);
   };
 
   const copy = async () => {
@@ -123,7 +109,7 @@ export default function TuningPanel({
   };
 
   const reset = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    clearTuning();
     location.reload();
   };
 

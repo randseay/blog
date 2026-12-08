@@ -177,6 +177,16 @@ describe('running', () => {
     expect(wizard.position.x).toBe(520);
   });
 
+  test('never runs slower than steering', () => {
+    const wizard = createWizard();
+    wizard.tuning.runSpeed = 100;
+    wizard.setControlled(true);
+    wizard.intent = { x: 1, y: 0 };
+    wizard.running = true;
+    wizard.update(0.5);
+    expect(wizard.position.x).toBe(460);
+  });
+
   test('stops running when control ends', () => {
     const wizard = createWizard();
     wizard.setControlled(true);

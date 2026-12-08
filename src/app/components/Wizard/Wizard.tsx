@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import Kbd from '@components/Kbd';
 import type { Game, GameEvents } from '@wizard/game';
 
+import { loadSavedTuning } from './tuningStorage';
 import WizardModeDialog from './WizardModeDialog';
 import { useWizard } from './WizardProvider';
 
@@ -115,6 +116,8 @@ export default function Wizard() {
           location.assign(url);
         }
       });
+      // Panel values apply whether or not the panel is open.
+      game.setTuning({ ...game.getTuning(), ...loadSavedTuning() });
       game.setControlled(controllingRef.current);
       gameRef.current = game;
       setGame(game);

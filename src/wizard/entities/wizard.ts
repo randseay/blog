@@ -415,9 +415,10 @@ export class Wizard implements Entity {
     return { x: this.position.x, y: this.position.y, facing: this.facing };
   }
 
-  /** How fast you're moving him right now. */
+  /** How fast you're moving him right now. Running is never slower. */
   get steeringSpeed() {
-    return this.running ? this.tuning.runSpeed : this.tuning.controlSpeed;
+    const { controlSpeed, runSpeed } = this.tuning;
+    return this.running ? Math.max(runSpeed, controlSpeed) : controlSpeed;
   }
 
   /** The walk cycle keeps pace with how fast he's moving. */
