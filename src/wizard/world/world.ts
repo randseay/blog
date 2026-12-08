@@ -17,6 +17,8 @@ export type WorldEvents = {
   activate: undefined;
   /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
+  /** What the interact key would do right now, or null when out of reach. */
+  target: { action: 'open' | 'press'; label: string } | null;
 };
 
 /**
@@ -128,6 +130,13 @@ export class World {
     this.#target?.highlight(false);
     next?.highlight(true);
     this.#target = next;
+    this.events.emit(
+      'target',
+      next && {
+        action: next.interaction.type === 'navigate' ? 'open' : 'press',
+        label: next.label,
+      },
+    );
   }
 
   destroy() {

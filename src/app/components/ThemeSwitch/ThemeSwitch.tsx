@@ -40,6 +40,7 @@ export default function ThemeSwitch() {
         onClick={changeTheme}
         className="rounded-full p-2 text-amber-600 hover:bg-gray-200 hover:text-gray-900 dark:text-blue-300 dark:hover:bg-gray-800 dark:hover:text-white"
         title="Switch Theme Button"
+        aria-label="Switch theme"
       >
         {theme === 'light' ? (
           <SunIcon className="h-6 w-6" />

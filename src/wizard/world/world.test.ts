@@ -54,6 +54,7 @@ function setup({
 function fakeLink(href: string, x: number, y: number) {
   const calls: boolean[] = [];
   const link: Interactable = {
+    label: href,
     interaction: { type: 'navigate', href },
     rects: [{ x, y, width: 40, height: 16 }],
     highlight: (on) => calls.push(on),
@@ -96,6 +97,19 @@ describe('World', () => {
     expect(world.target).toBe(near.link);
   });
 
+  test('announces what the interact key would do', () => {
+    const near = fakeLink('/near', 420, 260);
+    const { world, wizard } = setup({ links: [near.link] });
+    const targets: unknown[] = [];
+    world.events.on('target', (target) => targets.push(target));
+
+    wizard.setControlled(true);
+    world.update(1 / 60);
+    wizard.setControlled(false);
+    world.update(1 / 60);
+    expect(targets).toEqual([{ action: 'open', label: '/near' }, null]);
+  });
+
   test('interacting opens the highlighted link', () => {
     const near = fakeLink('/near', 420, 260);
     const { world, wizard } = setup({ links: [near.link] });
@@ -114,6 +128,7 @@ describe('World', () => {
   test('presses buttons directly', () => {
     let presses = 0;
     const button: Interactable = {
+      label: 'Button',
       rects: [{ x: 420, y: 260, width: 40, height: 16 }],
       interaction: { type: 'press', press: () => presses++ },
       highlight: () => {},

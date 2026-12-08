@@ -11,6 +11,8 @@ export type Interaction =
 export interface Interactable {
   /** One rect per line box, so a link that wraps isn't one giant block. */
   rects: readonly Rect[];
+  /** What it's called, for prompts like "Open About". */
+  label: string;
   interaction: Interaction;
   highlight(on: boolean): void;
 }
@@ -54,6 +56,20 @@ const isVisible = ({ x, y, width, height }: Rect) =>
   y + height > 0 &&
   x < innerWidth &&
   y < innerHeight;
+
+/** Longest label shown before truncating. */
+const MAX_LABEL = 32;
+
+/** The accessible name, roughly: aria-label, then text, then title, then host. */
+function labelFor(element: HTMLElement): string {
+  const name =
+    element.getAttribute('aria-label') ??
+    (element.textContent?.trim() || null) ??
+    element.getAttribute('title') ??
+    (element instanceof HTMLAnchorElement ? element.hostname : '');
+  const clean = name.replace(/\s+/g, ' ').trim();
+  return clean.length > MAX_LABEL ? `${clean.slice(0, MAX_LABEL - 1)}…` : clean;
+}
 
 /**
  * Reads obstacles and links from the DOM. Layout is only measured again after
@@ -122,6 +138,7 @@ export class DomPageSource implements PageSource {
     ]
       .map((element): Interactable => ({
         rects: [...element.getClientRects()].map(toRect).filter(isVisible),
+        label: labelFor(element),
         interaction:
           element instanceof HTMLAnchorElement
             ? { type: 'navigate', href: element.href }
