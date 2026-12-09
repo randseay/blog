@@ -55,6 +55,15 @@ export const EFFECTS = {
     ],
     options: { duration: 1400 },
   },
+  /** Tossed up and turned over, like a steak on the grill. */
+  flip: {
+    keyframes: [
+      { transform: 'translateY(0) rotateX(0turn)', easing: 'ease-out' },
+      { transform: 'translateY(-0.8em) rotateX(0.5turn)', easing: 'ease-in' },
+      { transform: 'translateY(0) rotateX(1turn)' },
+    ],
+    options: { duration: 700 },
+  },
   /** Two bounces, the second smaller, like a dropped ball. */
   bounce: {
     keyframes: [

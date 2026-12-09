@@ -6,7 +6,7 @@ export type Interaction =
   /** Links go through the app's router, so it's reported as an event. */
   | { type: 'navigate'; href: string }
   /** Everything else happens right on the page; `verb` names it for prompts. */
-  | { type: 'press'; verb: 'press' | EffectName; press(): void };
+  | { type: 'press'; verb: 'press' | 'restart' | EffectName; press(): void };
 
 /** Something on the page he can walk up to and use. */
 export interface Interactable {
@@ -29,7 +29,7 @@ export interface PageSource {
 }
 
 /** Things he can't walk over. Opt more in with `data-wizard-obstacle`. */
-const OBSTACLE_SELECTOR = 'img, [data-wizard-obstacle]';
+const OBSTACLE_SELECTOR = 'img, video, [data-wizard-obstacle]';
 /**
  * Links and buttons, minus wizard mode's own controls (they live in the
  * dialog) and anything opted out with `data-wizard-ignore`.
@@ -39,6 +39,7 @@ const INTERACTABLE_SELECTOR = [
   'button:not(:disabled)',
   '[role="button"]',
   'img',
+  'video',
   '[data-wizard-effect]',
 ]
   .map((selector) => `${selector}:not(dialog *, [data-wizard-ignore])`)
@@ -69,6 +70,17 @@ const isVisible = ({ x, y, width, height }: Rect) =>
 function interactionFor(element: HTMLElement): Interaction {
   if (element instanceof HTMLAnchorElement) {
     return { type: 'navigate', href: element.href };
+  }
+  if (element instanceof HTMLVideoElement) {
+    return {
+      type: 'press',
+      verb: 'restart',
+      press() {
+        element.currentTime = 0;
+        // Rejected when the browser blocks playback; it just stays paused.
+        element.play().catch(() => undefined);
+      },
+    };
   }
   const named = element.getAttribute(EFFECT_ATTRIBUTE);
   const effect: EffectName | null = isEffectName(named)

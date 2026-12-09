@@ -4,8 +4,7 @@ import { distanceToRect, intersects, type Rect } from '../engine/rect';
 import { vec, clamp } from '../engine/vector';
 import type { Entrance, Wizard, WizardEnvironment } from '../entities/wizard';
 import type { Scene } from '../render/renderer';
-import type { EffectName } from './effects';
-import type { Interactable, PageSource } from './page';
+import type { Interactable, Interaction, PageSource } from './page';
 
 /** How far above the screen his feet start, in CSS pixels. */
 const ENTRANCE_OFFSET = 24;
@@ -19,7 +18,10 @@ export type WorldEvents = {
   /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
   /** What the interact key would do right now, or null when out of reach. */
-  target: { action: 'open' | 'press' | EffectName; label: string } | null;
+  target: {
+    action: 'open' | Extract<Interaction, { type: 'press' }>['verb'];
+    label: string;
+  } | null;
 };
 
 /**
@@ -131,12 +133,19 @@ export class World {
     this.#target?.highlight(false);
     next?.highlight(true);
     this.#target = next;
+    this.#emitTarget();
+  }
+
+  #emitTarget() {
+    const target = this.#target;
     this.events.emit(
       'target',
-      next && {
+      target && {
         action:
-          next.interaction.type === 'navigate' ? 'open' : next.interaction.verb,
-        label: next.label,
+          target.interaction.type === 'navigate'
+            ? 'open'
+            : target.interaction.verb,
+        label: target.label,
       },
     );
   }

@@ -1,3 +1,4 @@
+import { Playful } from '@components/Playful';
 import PostEmoji from '@components/PostEmoji';
 
 export const title = 'I Built a Pixel Art Wizard Who Lives on My Blog';
@@ -13,7 +14,7 @@ export const emoji = { char: '🧙', label: 'wizard', effect: 'bounce' };
 
 <Meta date={published} tags={tags} />
 
-One of my goals for 2026 was to make more art. This is a part of me that can easily take a back seat when I feel the weight of what meals to cook this week, which kid is out of clean clothes, and realizing I never actually did the workout I planned for the day. There are so many exciting things happening in the tech industry, and it is easy to fall into the mindset that advances in agentic software engineering are all about maximizing "steakholder value" 🥩. But it can also be about building something a little whimsical sometimes.
+One of my goals for 2026 was to make more art. This is a part of me that can easily take a back seat when I feel the weight of what meals to cook this week, which kid is out of clean clothes, and realizing I never actually did the workout I planned for the day. There are so many exciting things happening in the tech industry, and it is easy to fall into the mindset that advances in agentic software engineering are all about maximizing "steakholder value" <Playful effect="flip" label="steak">🥩</Playful>. But it can also be about building something a little whimsical sometimes.
 
 I'm one of those people who have had a standing desk for years (I guess a decade now, sheesh), but almost exclusively sit while I am working at it. Don't get me wrong, I love the idea of standing while working, but rarely do it. I even saved the standing height as the first preset because I optimistically thought that was going to be my "default" mode. But, since you can't sit comfortably while wearing a baby, I've been standing at my desk a lot more lately. It was while I was standing—tired and stressed—with a sleeping infant strapped to me that I decided to dust off my blog. After updating my two-year-old headshot and upgrading all of the project dependencies, I decided to take a stab at an idea I've been wanting to do for a long time, but had never gotten around to starting.
 
@@ -32,6 +33,7 @@ I was fortunate that a shuffling wizard in robes is quite forgiving at that size
 <video
   src="/articles/i-built-a-pixel-art-wizard/timelapse.mp4"
   aria-label="A time-lapse of the wizard's front walk being drawn in Procreate"
+  data-wizard-label="timelapse"
   autoPlay
   muted
   loop
@@ -49,7 +51,8 @@ Each walk is nine frames, and he needs one for every direction. For a while I on
   alt="The wizard's four walk cycles: front, left, back, and right"
   width={768}
   height={192}
-  className="mx-auto [image-rendering:pixelated]"
+  data-wizard-label="walk cycles"
+  className="mx-auto rounded-lg [image-rendering:pixelated]"
 />
 
 I gave the gem on his staff a hot pink that I didn't use anywhere else in the art. When a small script packs the frames into a sprite sheet, it looks for that pink on every frame and notes where it is, so the game always knows where his light should come from. I never had to place a coordinate by hand, and every new animation I drew just worked.
