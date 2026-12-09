@@ -3,9 +3,10 @@ import { NextResponse } from 'next/server';
 import React from 'react';
 
 import { posts } from '@articles/(posts)/posts';
+import { SITE } from '../site';
 import { EditorForRSS } from './EditorForRss';
 
-const siteUrl = 'https://randseay.com';
+const siteUrl = SITE.url;
 
 export async function GET() {
   const ReactDOMServer = (await import('react-dom/server')).default;

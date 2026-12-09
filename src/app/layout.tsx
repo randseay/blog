@@ -1,6 +1,9 @@
+import { Analytics } from '@vercel/analytics/next';
+import type { Metadata } from 'next';
 import { Inter, Roboto_Serif, Source_Code_Pro } from 'next/font/google';
 
 import Providers from './providers';
+import { pageMetadata, SITE } from './site';
 
 import BackToTop from '@components/BackToTop';
 import Header from '@components/Header';
@@ -20,9 +23,12 @@ const robotoSerif = Roboto_Serif({
   variable: '--font-roboto-serif',
 });
 
-export const metadata = {
-  title: 'Rand Seay | Blog',
-  description: 'Husband, father, developer',
+export const metadata: Metadata = {
+  ...pageMetadata({ path: '/' }),
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  // Large image cards; X falls back to the Open Graph tags for the rest.
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({
@@ -48,6 +54,7 @@ export default function RootLayout({
           <BackToTop />
           <Wizard />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );

@@ -4,7 +4,10 @@ import Meta, { MetaProps } from '@components/Meta';
 import PageWrap from '@components/PageWrap';
 import Prose from '@components/Prose';
 
-import Content from './content.mdx';
+import { postMetadata } from '../metadata';
+import Content, * as post from './content.mdx';
+
+export const metadata = postMetadata(post);
 
 export default function HowIBuiltMyBlogArticle() {
   return (

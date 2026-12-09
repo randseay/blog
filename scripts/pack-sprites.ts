@@ -12,6 +12,12 @@ import { join } from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
 
 import type { SpriteManifest, SpriteFrame } from '../src/wizard/assets/types';
+import { DEFAULT_TUNING } from '../src/wizard/entities/wizard';
+import {
+  GLOW_OPACITY,
+  LIGHT_RGB,
+  lightFalloff,
+} from '../src/wizard/render/light';
 
 const CHARACTER = 'wizard';
 const SOURCE_DIR = join('sprites', CHARACTER);
@@ -22,6 +28,15 @@ const MANIFEST_PATH = join(
   'assets',
   `${CHARACTER}.sprites.json`,
 );
+
+/**
+ * A big still of him with his staff lit, for link preview cards. Pre-scaled
+ * here because the card renderer smooths images it scales.
+ */
+const PORTRAIT_PATH = join('assets', `${CHARACTER}-portrait.png`);
+const PORTRAIT_CLIP = 'walk-front';
+/** CSS pixels per art pixel on the card. */
+const PORTRAIT_SCALE = 10;
 
 /** The staff gem is drawn in a color used nowhere else, so it marks the tip. */
 const STAFF_TIP_COLOR = 0xe01073;
@@ -148,6 +163,52 @@ function warnOnPartialAlpha({ pixels }: DecodedFrame, file: string) {
   }
 }
 
+/**
+ * His first front frame over the same stepped glow the game draws in dark
+ * mode, at art resolution, then scaled up with nearest neighbor. The canvas
+ * grows to fit the glow, which reaches past the frame.
+ */
+async function writePortrait(file: string, tip: SpriteFrame['staffTip']) {
+  const frame = await decode(file);
+  const radius = DEFAULT_TUNING.lightRadius;
+  const center = { x: Math.floor(tip.x), y: Math.floor(tip.y) };
+  const pad = {
+    left: Math.max(0, radius - center.x),
+    top: Math.max(0, radius - center.y),
+    right: Math.max(0, center.x + radius + 1 - frame.width),
+    bottom: 0,
+  };
+  const width = frame.width + pad.left + pad.right;
+  const height = frame.height + pad.top + pad.bottom;
+  const glow = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const falloff = lightFalloff(
+        Math.hypot(x - (center.x + pad.left), y - (center.y + pad.top)),
+        radius,
+      );
+      const i = (y * width + x) * 4;
+      glow[i] = LIGHT_RGB[0];
+      glow[i + 1] = LIGHT_RGB[1];
+      glow[i + 2] = LIGHT_RGB[2];
+      glow[i + 3] = Math.round(255 * falloff * GLOW_OPACITY);
+    }
+  }
+
+  // Composited at art size first so the scale-up keeps every pixel square.
+  const composed = await sharp(glow, { raw: { width, height, channels: 4 } })
+    .composite([{ input: file, left: pad.left, top: pad.top }])
+    .png()
+    .toBuffer();
+  await mkdir('assets', { recursive: true });
+  await sharp(composed)
+    .resize(width * PORTRAIT_SCALE, height * PORTRAIT_SCALE, {
+      kernel: 'nearest',
+    })
+    .png()
+    .toFile(PORTRAIT_PATH);
+}
+
 async function main() {
   const clips = await readSourceFrames();
   if (clips.size === 0) {
@@ -217,6 +278,10 @@ async function main() {
     .toFile(SHEET_PATH);
 
   await writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  const portrait = clips.get(PORTRAIT_CLIP)?.[0];
+  if (!portrait) throw new Error(`No ${PORTRAIT_CLIP} frames for the portrait`);
+  await writePortrait(portrait.file, manifest.clips[PORTRAIT_CLIP][0].staffTip);
 
   console.log(
     `Packed ${composites.length} frames in ${clipNames.length} clip(s) into ${SHEET_PATH}`,
