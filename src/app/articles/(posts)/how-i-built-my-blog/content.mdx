@@ -2,6 +2,7 @@ import PostEmoji from '@components/PostEmoji';
 
 export const title = 'How I Built My Blog';
 export const published = '2025-06-01';
+export const edited = '2026-12-09';
 export const author = 'Rand Seay';
 export const slug = 'how-i-built-my-blog';
 export const tags = ['react', 'nextjs', 'tailwindcss', 'dev'];
@@ -11,7 +12,11 @@ export const emoji = { char: '🔨', label: 'hammer', effect: 'wiggle' };
 
 # {title} <PostEmoji emoji={emoji} />
 
-<Meta date={published} tags={tags} />
+<Meta date={published} edited={edited} tags={tags} />
+
+**Update, December 2026:** This blog has changed a lot since I wrote this post.
+It runs on Next.js 16 now, and a little wizard moved in. I wrote about him in
+[I Built a Pixel Art Wizard Who Lives on My Blog](/articles/i-built-a-pixel-art-wizard).
 
 ## Intro
 

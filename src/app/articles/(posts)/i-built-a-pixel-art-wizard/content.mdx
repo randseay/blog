@@ -2,17 +2,18 @@ import { Playful } from '@components/Playful';
 import PostEmoji from '@components/PostEmoji';
 
 export const title = 'I Built a Pixel Art Wizard Who Lives on My Blog';
-export const published = null;
+export const published = '2026-12-09';
+export const edited = null;
 export const author = 'Rand Seay';
 export const slug = 'i-built-a-pixel-art-wizard';
 export const tags = ['dev', 'react', 'game dev'];
 export const summary =
-  'One of my goals this year was to make more art, so I drew my first pixel art and built a little wizard to live on my blog. Meet Randalf. He lights his staff in the dark, bumps into my headshot, and lets you take the controls.';
+  'One of my goals this year was to make more art, so I drew my first pixel art and built a little wizard to live on my blog. His name is Randalf. He lights his staff in dark mode, wanders around, and helps you navigate the site.';
 export const emoji = { char: '🧙', label: 'wizard', effect: 'bounce' };
 
 # {title} <PostEmoji emoji={emoji} />
 
-<Meta date={published} tags={tags} />
+<Meta date={published} edited={edited} tags={tags} />
 
 One of my goals for 2026 was to make more art. This is a part of me that can easily take a back seat when I feel the weight of what meals to cook this week, which kid is out of clean clothes, and realizing I never actually did the workout I planned for the day. There are so many exciting things happening in the tech industry, and it is easy to fall into the mindset that advances in agentic software engineering are all about maximizing "steakholder value" <Playful effect="flip" label="steak">🥩</Playful>. But it can also be about building something a little whimsical sometimes.
 
@@ -28,7 +29,7 @@ I started with a few things I knew I wanted. I wanted smooth movement, controls 
 
 The biggest limiting factor was the pixel art. I skipped AI entirely for the pixel art because I needed it to be hand drawn. I love the medium, but had never tried it before. I drew him in Procreate on a 32 by 32 canvas, one layer per frame. The prevailing wisdom from the amazing YouTubers I came across was to work from general to specific, and nail the silhouette before adding details. So that is what I tried to do.
 
-I was fortunate that a shuffling wizard in robes is quite forgiving at that size, and with just shuffling feet, a staff that clomps forward, and a little head bob for effort, I think the animation reads well enough for a first try. Here's a timelapse of him coming together.
+I was fortunate that a hunched wizard in robes is quite forgiving at that size, and with just shuffling feet, a staff that clomps forward, and a little head bob for effort, I think the animation reads well enough for a first try. Here's a timelapse of him coming together.
 
 <video
   src="/articles/i-built-a-pixel-art-wizard/timelapse.mp4"

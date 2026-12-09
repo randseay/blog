@@ -11,6 +11,7 @@ export interface PostExports {
   tags: string[];
   /** `null` while it's a draft. */
   published: string | null;
+  edited: string | null;
 }
 
 /** Title, summary, and article tags for a post's page and its previews. */
@@ -24,6 +25,7 @@ export function postMetadata(post: PostExports): Metadata {
       // The post's own title reads better in a card than the site suffix.
       title: post.title,
       publishedTime: post.published ?? undefined,
+      modifiedTime: post.edited ?? undefined,
       authors: [post.author],
       tags: post.tags,
     },

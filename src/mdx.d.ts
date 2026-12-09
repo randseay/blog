@@ -2,6 +2,8 @@ declare module '*.mdx' {
   export const title: string;
   /** `null` while it's a draft. */
   export const published: string | null;
+  /** When it last changed meaningfully; `null` if never. */
+  export const edited: string | null;
   export const author: string;
   export const slug: string;
   export const tags: string[];
