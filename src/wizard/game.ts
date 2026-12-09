@@ -4,7 +4,7 @@ import type { SpriteManifest } from './assets/types';
 import manifestJson from './assets/wizard.sprites.json';
 import type { EventBus } from './engine/events';
 import { FixedStepLoop } from './engine/loop';
-import type { Vec2 } from './engine/vector';
+import { clamp, type Vec2 } from './engine/vector';
 import { Wizard, type WizardTuning } from './entities/wizard';
 import { KeyboardInput } from './input/keyboard';
 import { PointerInput } from './input/pointer';
@@ -23,6 +23,8 @@ const ART_SCALE = 3;
  * needs past its center before it flips to his left.
  */
 const FOLLOW_OFFSET = { right: 40, left: 56, y: -12, room: 24 };
+/** Gap above his hat, and from the screen edges, for `head` followers. */
+const HEAD_GAP = 8;
 
 /** Lighting per theme. Shadows need more weight to read on a dark page. */
 const LIGHTING = {
@@ -31,6 +33,8 @@ const LIGHTING = {
 } as const;
 
 export type { WorldEvents as GameEvents };
+
+export type FollowAnchor = 'feet' | 'head';
 
 export interface Game {
   /** What happens in the world, for the page to react to. */
@@ -50,13 +54,14 @@ export interface Game {
    */
   enter(options?: { delay?: number }): void;
   /**
-   * Keeps a fixed-position element beside his feet, moved every frame with a
-   * transform: on his right, or his left near the right edge of the screen.
-   * The point it's moved to is where the element's center should go, so
-   * center it yourself with `-translate-x-1/2 -translate-y-1/2`. Returns a
-   * function that stops following.
+   * Keeps a fixed-position element beside him, moved every frame with a
+   * transform. `feet` puts its center beside his feet: on his right, or his
+   * left near the right edge of the screen. Center it yourself with
+   * `-translate-x-1/2 -translate-y-1/2`. `head` puts its bottom center above
+   * his hat, kept on screen: use `-translate-x-1/2 -translate-y-full`. Returns
+   * a function that stops following.
    */
-  follow(element: HTMLElement): () => void;
+  follow(element: HTMLElement, anchor?: FollowAnchor): () => void;
   destroy(): void;
 }
 
@@ -146,11 +151,13 @@ export async function createGame({
       artY < manifest.frameHeight;
     return inFrame && mask.isOpaque(frame.x + artX, frame.y + artY);
   };
-  const pointer = new PointerInput(hitsWizard, () =>
-    world.events.emit('activate', undefined),
+  const pointer = new PointerInput(
+    hitsWizard,
+    () => world.events.emit('activate', undefined),
+    () => world.events.emit('poke', undefined),
   );
 
-  const followers = new Set<HTMLElement>();
+  const followers = new Map<HTMLElement, FollowAnchor>();
   const placeFollowers = (alpha: number) => {
     const { frame, position } = wizard.parts(alpha).sprite;
     const feet = {
@@ -159,11 +166,18 @@ export async function createGame({
     };
     const onRight =
       feet.x + FOLLOW_OFFSET.right + FOLLOW_OFFSET.room <= canvas.clientWidth;
-    const x = onRight
-      ? feet.x + FOLLOW_OFFSET.right
-      : feet.x - FOLLOW_OFFSET.left;
-    const y = feet.y + FOLLOW_OFFSET.y;
-    for (const element of followers) {
+    const beside = {
+      x: onRight ? feet.x + FOLLOW_OFFSET.right : feet.x - FOLLOW_OFFSET.left,
+      y: feet.y + FOLLOW_OFFSET.y,
+    };
+    for (const [element, anchor] of followers) {
+      let { x, y } = beside;
+      if (anchor === 'head') {
+        const { offsetWidth: width, offsetHeight: height } = element;
+        const half = width / 2 + HEAD_GAP;
+        x = clamp(feet.x, half, Math.max(half, canvas.clientWidth - half));
+        y = Math.max(position.y - HEAD_GAP, height + HEAD_GAP);
+      }
       element.style.transform = `translate(${x}px, ${y}px)`;
     }
   };
@@ -205,8 +219,8 @@ export async function createGame({
   return {
     events: world.events,
     enter: (options) => wizard.walkIn(entrance(), options?.delay),
-    follow(element) {
-      followers.add(element);
+    follow(element, anchor = 'feet') {
+      followers.set(element, anchor);
       // Placed right away so it never paints a frame at the page's corner.
       placeFollowers(1);
       return () => followers.delete(element);
