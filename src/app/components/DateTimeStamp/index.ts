@@ -1,1 +1,1 @@
-export { DateTimeStamp as default } from './DateTimeStamp';
+export { DateTimeStamp as default, formatDate } from './DateTimeStamp';

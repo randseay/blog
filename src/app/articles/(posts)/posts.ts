@@ -12,6 +12,7 @@ export const posts = [
   {
     title: IBuiltAPixelArtWizardContent?.title,
     published: IBuiltAPixelArtWizardContent?.published,
+    edited: IBuiltAPixelArtWizardContent?.edited,
     author: IBuiltAPixelArtWizardContent?.author,
     link: `/articles/${IBuiltAPixelArtWizardContent?.slug}`,
     tags: IBuiltAPixelArtWizardContent?.tags.toSorted((a, b) =>
@@ -24,6 +25,7 @@ export const posts = [
   {
     title: HowIBuiltMyBlogContent?.title,
     published: HowIBuiltMyBlogContent?.published,
+    edited: HowIBuiltMyBlogContent?.edited,
     author: HowIBuiltMyBlogContent?.author,
     link: `/articles/${HowIBuiltMyBlogContent?.slug}`,
     tags: HowIBuiltMyBlogContent?.tags.toSorted((a, b) => a.localeCompare(b)),
@@ -34,6 +36,7 @@ export const posts = [
   {
     title: ConnectionCapitalContent?.title,
     published: ConnectionCapitalContent?.published,
+    edited: ConnectionCapitalContent?.edited,
     author: ConnectionCapitalContent?.author,
     link: `/articles/${ConnectionCapitalContent?.slug}`,
     tags: ConnectionCapitalContent?.tags.toSorted((a, b) => a.localeCompare(b)),
@@ -44,6 +47,7 @@ export const posts = [
   {
     title: InfiniteScrollContent?.title,
     published: InfiniteScrollContent?.published,
+    edited: InfiniteScrollContent?.edited,
     author: InfiniteScrollContent?.author,
     link: `/articles/${InfiniteScrollContent?.slug}`,
     tags: InfiniteScrollContent?.tags.toSorted((a, b) => a.localeCompare(b)),
