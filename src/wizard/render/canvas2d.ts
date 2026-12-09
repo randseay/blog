@@ -1,4 +1,4 @@
-import { lightFalloff } from './light';
+import { GLOW_OPACITY, LIGHT_RGB, lightFalloff } from './light';
 import type {
   LightDraw,
   Renderer,
@@ -6,11 +6,6 @@ import type {
   SpriteDraw,
   Viewport,
 } from './renderer';
-
-/** Light color, a soft version of the staff gem. */
-const LIGHT_RGB = [255, 140, 200] as const;
-/** Peak opacity of the glow drawn on the page behind the wizard. */
-const GLOW_OPACITY = 0.35;
 
 interface Canvas2DRendererOptions {
   canvas: HTMLCanvasElement;

@@ -27,7 +27,7 @@ function Home() {
             </h1>
 
             <p>
-              My name is Rand, and I am a husband, father, and frontend
+              My name is Rand, and I am a husband, father, and software
               engineer. I love collaborating in the space where engineering
               meets design.
             </p>
