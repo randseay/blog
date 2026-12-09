@@ -1,0 +1,120 @@
+import { Playful } from '@components/Playful';
+import PostEmoji from '@components/PostEmoji';
+
+export const title = 'I Built a Pixel Art Wizard Who Lives on My Blog';
+export const published = null;
+export const author = 'Rand Seay';
+export const slug = 'i-built-a-pixel-art-wizard';
+export const tags = ['dev', 'react', 'game dev'];
+export const summary =
+  'One of my goals this year was to make more art, so I drew my first pixel art and built a little wizard to live on my blog. Meet Randalf. He lights his staff in the dark, bumps into my headshot, and lets you take the controls.';
+export const emoji = { char: '🧙', label: 'wizard', effect: 'bounce' };
+
+# {title} <PostEmoji emoji={emoji} />
+
+<Meta date={published} tags={tags} />
+
+One of my goals for 2026 was to make more art. This is a part of me that can easily take a back seat when I feel the weight of what meals to cook this week, which kid is out of clean clothes, and realizing I never actually did the workout I planned for the day. There are so many exciting things happening in the tech industry, and it is easy to fall into the mindset that advances in agentic software engineering are all about maximizing "steakholder value" <Playful effect="flip" label="steak">🥩</Playful>. But it can also be about building something a little whimsical sometimes.
+
+I'm one of those people who have had a standing desk for years (I guess a decade now, sheesh), but almost exclusively sit while I am working at it. Don't get me wrong, I love the idea of standing while working, but rarely do it. I even saved the standing height as the first preset because I optimistically thought that was going to be my "default" mode. But, since you can't sit comfortably while wearing a baby, I've been standing at my desk a lot more lately. It was while I was standing—tired and stressed—with a sleeping infant strapped to me that I decided to dust off my blog. After updating my two-year-old headshot and upgrading all of the project dependencies, I decided to take a stab at an idea I've been wanting to do for a long time, but had never gotten around to starting.
+
+I loved the idea of a wizard wandering my site and interacting with you and the page. Not a mascot in the corner, but a little guy who lives on the page with you. Hopefully you have spotted him already and have explored what he can do. My 13-year-old dubbed him "Randalf", which was a proud moment for this dad's heart.
+
+I was inspired by a lovely article by 2D Will Never Die, [Add an interactive game character to your web page](https://2dwillneverdie.com/blog/add-an-interactive-game-character-to-your-web-page/). It moves a sprite around with plain DOM elements and CSS, and proves you don't need a game engine to put a character on a page. PostHog was another source of inspiration, with their [hedgehog mode](https://posthog.com/blog/rome-hackathon), a little hedgehog you can play around with.
+
+I started with a few things I knew I wanted. I wanted smooth movement, controls you could take over, a staff light that follows the theme, and links he could interact with. And I wanted to build it in a robust way that would allow me to keep iterating on it.
+
+## My first pixel art
+
+The biggest limiting factor was the pixel art. I skipped AI entirely for the pixel art because I needed it to be hand drawn. I love the medium, but had never tried it before. I drew him in Procreate on a 32 by 32 canvas, one layer per frame. The prevailing wisdom from the amazing YouTubers I came across was to work from general to specific, and nail the silhouette before adding details. So that is what I tried to do.
+
+I was fortunate that a shuffling wizard in robes is quite forgiving at that size, and with just shuffling feet, a staff that clomps forward, and a little head bob for effort, I think the animation reads well enough for a first try. Here's a timelapse of him coming together.
+
+<video
+  src="/articles/i-built-a-pixel-art-wizard/timelapse.mp4"
+  aria-label="A time-lapse of the wizard's front walk being drawn in Procreate"
+  data-wizard-label="timelapse"
+  autoPlay
+  muted
+  loop
+  playsInline
+  controls
+  width={256}
+  height={256}
+  className="mx-auto rounded-lg [image-rendering:pixelated]"
+/>
+
+Each walk is nine frames, and he needs one for every direction. For a while I only had the front walk, so he used it for everything. Walking up looked fine. Walking right looked like he was moonwalking, which was funny for about a day.
+
+<img
+  src="/articles/i-built-a-pixel-art-wizard/walk-cycles.gif"
+  alt="The wizard's four walk cycles: front, left, back, and right"
+  width={768}
+  height={192}
+  data-wizard-label="walk cycles"
+  className="mx-auto rounded-lg [image-rendering:pixelated]"
+/>
+
+I gave the gem on his staff a hot pink that I didn't use anywhere else in the art. When a small script packs the frames into a sprite sheet, it looks for that pink on every frame and notes where it is, so the game always knows where his light should come from. I never had to place a coordinate by hand, and every new animation I drew just worked.
+
+## Picking a renderer
+
+Before writing any game code, I weighed a few ways to draw him:
+
+- **DOM and CSS sprites** are simple, but lighting part of a character gets awkward fast.
+- **Canvas 2D** is small, fast enough for one wizard, and great at per-pixel lighting.
+- **WebGL** could do fancier lighting, but it's a lot of weight for one little guy.
+- **SVG** fights you on pixel art, and **game engines** want to own the whole page.
+
+I went with a full-screen Canvas 2D layer that ignores clicks. The game hands the renderer a description of each frame, so a WebGL version could slot in later without touching anything else.
+
+## A game loop that works at different refresh rates
+
+The simplest way to move something is to nudge it a few pixels every frame. That works right up until someone visits on a 120 Hz display and your wizard moves twice as fast.
+
+The fix is a **fixed timestep**. The game moves forward in equal slices of time, no matter how long each frame took to draw, then draws between the last two slices so the motion stays smooth. Change the refresh rate below and watch the top square struggle while the bottom one keeps pace.
+
+<Editor example="loop" />
+
+## A light in the dark
+
+Switching the site to dark mode makes his staff light up. The trick to keeping that light looking like pixel art is to calculate it at the art's resolution, not the screen's, and to let it fall off in bands instead of a smooth gradient. The same bands brighten his robe on the side facing the staff. Toggle the bands off to see the difference.
+
+<Editor example="light" />
+
+## Teaching him about the page
+
+He doesn't know anything about this site on his own. Instead, the page tells him about itself through a few `data` attributes, so any component can opt in without touching game code:
+
+- `data-wizard-obstacle` marks something he can't walk through. Every image already is one, which is why he keeps bumping into my headshot.
+- `data-wizard-effect` gives something an effect he can play on it.
+- `data-wizard-ignore` hides a link or button from him.
+
+When you're steering him, whatever's in reach gets an outline and a small `E` beside his feet. Press it and links open, buttons press, and images spin. That includes the file tabs in the sandboxes on this page, which I didn't plan for but absolutely love.
+
+Right now the effects are a small table of animations. They stack on top of whatever transform an element already has, and they won't pile up if you mash the key. My 12-year-old provided fantastic quality assurance on that little detail.
+
+<Editor example="effects" />
+
+## Some tricksy things along the way
+
+Wizard mode is a native modal dialog, which makes the rest of the page inert for free. It also kept turning itself off the instant I turned it on. React runs effects twice in development, and closing the dialog during cleanup queued a `close` event that fired right after it reopened. Handling Escape through the dialog's `cancel` event instead fixed it.
+
+His entrance has him drop in from above the screen. I also had a guard that keeps him on screen whenever the window resizes. Resize observers fire once as soon as you start watching, so the guard yanked him onto the page before his entrance began, and he just stood there looking awkward.
+
+And then there was the Shift key. I built a little panel for tuning his speeds, and twice my own saved settings made running slower than walking. Running is now a multiplier on walking speed, so I can't sabotage him again.
+
+## Take him for a spin
+
+Click the wizard, or the portrait button next to the nav links. Then:
+
+- Move with **WASD** or the **arrow keys**, and hold **Shift** to run.
+- Press **E** to use whatever's highlighted.
+- Press **G** for ghost mode, which lets him walk through images.
+- Steer him toward the bottom of the screen and the page scrolls with him.
+
+If you open the browser console, `wizard.tune()` opens the panel I used to tune his movement, and `wizard.enter()` replays his entrance.
+
+## What's next
+
+The most critical animations are done (no more moonwalking), but I have so many more ideas for this project to surprise you all with. It's been a labor of love and combines some really important aspects of what makes me tick. I hope it brings you some whimsy and joy. It's been a long time since a side project made me this happy. If you find a fun bug or have some ideas, I'd love to hear about them.

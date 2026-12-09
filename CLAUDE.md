@@ -77,12 +77,13 @@ and extracts unique tags.
 Pages talk to the wizard (`src/wizard/`) through data attributes, with no wizard
 code needed:
 
-- `data-wizard-obstacle` - he can't walk over it (every `img` already is)
+- `data-wizard-obstacle` - he can't walk over it (every `img` and `video`
+  already is)
 - `data-wizard-ignore` - hides a link or button from him
 - `data-wizard-spawn` - how high he arrives on a fresh visit (level with the
   header logo, in the middle of the screen)
 - `data-wizard-effect` - an effect he can play on it with the interact key
-  (`spin`, `wave`, `bounce`, `wiggle`, `rotate`, `throw`; images spin by
+  (`spin`, `wave`, `bounce`, `wiggle`, `rotate`, `throw`, `flip`; images spin by
   default). Effects live in `src/wizard/world/effects.ts`; wrap text and emoji
   in `Spinnable`, `Wavable`, or `Bounceable`
 - `data-wizard-label` - the name his prompt uses, for things without good text
