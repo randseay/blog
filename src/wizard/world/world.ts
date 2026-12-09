@@ -15,6 +15,8 @@ const ARRIVAL_GAP = 24;
 export type WorldEvents = {
   /** Someone clicked the wizard. */
   activate: undefined;
+  /** Someone tapped him on a touch screen, where wizard mode isn't ready yet. */
+  poke: undefined;
   /** He opened a link. Buttons are pressed directly, without an event. */
   navigate: { href: string };
   /** What the interact key would do right now, or null when out of reach. */
