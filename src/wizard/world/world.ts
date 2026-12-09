@@ -114,7 +114,7 @@ export class World {
     const wizard = this.#wizard;
     let next: Interactable | null = null;
 
-    if (wizard?.state === 'controlled') {
+    if (wizard?.inYourHands) {
       let nearest = wizard.tuning.reach;
       for (const candidate of this.page.interactables()) {
         const distance = Math.min(

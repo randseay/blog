@@ -224,7 +224,7 @@ export async function createGame({
     },
     setDarkMode(next) {
       dark = next;
-      wizard.setLight(next);
+      wizard.tapStaff(next);
     },
     setControlled(controlled) {
       if (controlled) keyboard.attach(window);

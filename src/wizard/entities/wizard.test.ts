@@ -407,3 +407,79 @@ describe('obstacles', () => {
     }
   });
 });
+
+describe('staff tap', () => {
+  const steps = (wizard: Wizard, seconds: number) => {
+    for (let i = 0; i < Math.round(seconds * 60); i++) wizard.update(1 / 60);
+  };
+  const intensity = (wizard: Wizard) => wizard.parts(1).light.intensity;
+
+  test('taps twice, then lights up on the second landing', () => {
+    const wizard = createWizard();
+    wizard.tapStaff(true);
+    expect(wizard.state).toBe('tap');
+
+    // The second landing is 0.48s in, and the light waits a beat after it.
+    steps(wizard, 0.55);
+    expect(intensity(wizard)).toBe(0);
+    steps(wizard, 0.1);
+    expect(intensity(wizard)).toBeGreaterThan(0);
+
+    steps(wizard, 0.4);
+    expect(wizard.state).toBe('idle');
+  });
+
+  test('skips the tap when the light already matches', () => {
+    const wizard = createWizard();
+    wizard.tapStaff(false);
+    expect(wizard.state).toBe('idle');
+  });
+
+  test('just switches the light with reduced motion', () => {
+    const wizard = createWizard({ reducedMotion: () => true });
+    wizard.tapStaff(true);
+    expect(wizard.state).toBe('idle');
+    wizard.update(1 / 60);
+    expect(intensity(wizard)).toBe(1);
+  });
+
+  test('lands on the latest choice when toggled mid-tap', () => {
+    const wizard = createWizard();
+    wizard.tapStaff(true);
+    steps(wizard, 0.1);
+    wizard.tapStaff(false);
+    steps(wizard, 1);
+    expect(intensity(wizard)).toBe(0);
+  });
+
+  test('pauses steering without ending wizard mode', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.ghost = true;
+    wizard.tapStaff(true);
+    expect(wizard.inYourHands).toBe(true);
+    expect(wizard.ghost).toBe(true);
+    steps(wizard, 1);
+    expect(wizard.state).toBe('controlled');
+    expect(wizard.ghost).toBe(true);
+  });
+
+  test('leaving wizard mode mid-tap lands him wandering', () => {
+    const wizard = createWizard();
+    wizard.setControlled(true);
+    wizard.ghost = true;
+    wizard.tapStaff(true);
+    wizard.setControlled(false);
+    expect(wizard.ghost).toBe(false);
+    steps(wizard, 1);
+    expect(wizard.state).toBe('idle');
+  });
+
+  test('still switches the light when an entrance cuts the tap short', () => {
+    const wizard = createWizard();
+    wizard.tapStaff(true);
+    wizard.walkIn({ from: { x: 400, y: -50 }, to: { x: 400, y: 300 } });
+    steps(wizard, 1);
+    expect(intensity(wizard)).toBe(1);
+  });
+});

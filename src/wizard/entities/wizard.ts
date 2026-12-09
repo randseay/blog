@@ -1,4 +1,9 @@
-import type { Action, ClipLibrary, Direction } from '../assets/clips';
+import {
+  TAP_IMPACT_FRAME,
+  type Action,
+  type ClipLibrary,
+  type Direction,
+} from '../assets/clips';
 import type { SpriteFrame } from '../assets/types';
 import { AnimationPlayer } from '../engine/animation';
 import type { Entity, SceneBuilder } from '../engine/entity';
@@ -50,6 +55,8 @@ export const strideRate = (speed: number, strideSpeed: number) =>
   Math.sqrt(speed / strideSpeed);
 /** Seconds the light takes to fully turn on or off. */
 const LIGHT_FADE = 0.4;
+/** A beat after the staff lands before the light switches, so it lands first. */
+const TAP_LIGHT_DELAY = 0.12;
 /** How long he lingers between strolls, in seconds. */
 const IDLE_MIN = 1.5;
 const IDLE_MAX = 4;
@@ -87,7 +94,7 @@ export interface WizardSnapshot {
   facing: Direction;
 }
 
-type WizardState = 'enter' | 'idle' | 'walk' | 'controlled';
+type WizardState = 'enter' | 'idle' | 'walk' | 'controlled' | 'tap';
 
 /** Walking on screen from off the edge, for a fresh visit. */
 export interface Entrance {
@@ -174,6 +181,29 @@ const states: States<WizardState, Context> = {
       }
     },
   },
+  // Taps his staff twice and flips his light on the second landing. Steering
+  // waits until he's done; it's under a second.
+  tap: {
+    enter({ wizard }) {
+      wizard.startingTap = false;
+      wizard.sinceTapLanded = 0;
+      wizard.target = null;
+      wizard.play('tap');
+    },
+    update({ wizard }, step) {
+      if (wizard.tapLanded) {
+        wizard.sinceTapLanded += step;
+        if (wizard.sinceTapLanded >= TAP_LIGHT_DELAY) {
+          wizard.applyPendingLight();
+        }
+      }
+      if (wizard.tapFinished) return wizard.afterTap;
+    },
+    // Cut short, say by a replayed entrance: the light still switches.
+    exit({ wizard }) {
+      wizard.applyPendingLight();
+    },
+  },
   controlled: {
     enter({ wizard }) {
       wizard.target = null;
@@ -197,9 +227,8 @@ const states: States<WizardState, Context> = {
       );
     },
     exit({ wizard }) {
-      wizard.intent = vec(0, 0);
-      wizard.running = false;
-      wizard.ghost = false;
+      // A staff tap pauses steering without ending wizard mode.
+      if (!wizard.startingTap) wizard.releaseControl();
     },
   },
 };
@@ -223,6 +252,14 @@ export class Wizard implements Entity {
   restTimer = 0;
   /** What he goes back to after an entrance. */
   afterEntrance: 'idle' | 'controlled' = 'idle';
+  /** What he goes back to after a staff tap. */
+  afterTap: 'idle' | 'controlled' = 'idle';
+  /** Set while switching into a tap, so leaving steering keeps its state. */
+  startingTap = false;
+  /** Seconds since his staff landed for the last time in a tap. */
+  sinceTapLanded = 0;
+  /** The light he'll switch to when his staff lands. */
+  #pendingLight: number | null = null;
   #entranceDelayOverride: number | null = null;
   tuning: WizardTuning = { ...DEFAULT_TUNING };
   #light = 0;
@@ -311,7 +348,7 @@ export class Wizard implements Entity {
    * a short one when he jumps back to the top with the page.
    */
   walkIn(entrance: Entrance, delay?: number) {
-    this.afterEntrance = this.state === 'controlled' ? 'controlled' : 'idle';
+    this.afterEntrance = this.inYourHands ? 'controlled' : 'idle';
     this.#entranceDelayOverride = delay ?? null;
     if (this.#environment.reducedMotion()) {
       this.position = this.previous = this.#clampToBounds(entrance.to);
@@ -335,6 +372,12 @@ export class Wizard implements Entity {
     // Mid-entrance, just decide what he does once he lands.
     if (this.state === 'enter') {
       this.afterEntrance = controlled ? 'controlled' : 'idle';
+      return;
+    }
+    // Mid-tap, just decide what he does once it's done.
+    if (this.state === 'tap') {
+      if (!controlled && this.afterTap === 'controlled') this.releaseControl();
+      this.afterTap = controlled ? 'controlled' : 'idle';
       return;
     }
     if (controlled === (this.state === 'controlled')) return;
@@ -376,7 +419,61 @@ export class Wizard implements Entity {
   }
 
   setLight(on: boolean) {
+    this.#pendingLight = null;
     this.#lightTarget = on ? 1 : 0;
+  }
+
+  /**
+   * Taps his staff on the ground, and the light follows when it lands. Mid
+   * entrance, or with reduced motion, the light just switches.
+   */
+  tapStaff(on: boolean) {
+    const target = on ? 1 : 0;
+    if (this.state === 'tap') {
+      // Toggled again mid-tap: land on the latest choice.
+      if (this.#pendingLight === null) this.#lightTarget = target;
+      else this.#pendingLight = target;
+      return;
+    }
+    if (target === this.#lightTarget) return;
+    if (this.state === 'enter' || this.#environment.reducedMotion()) {
+      this.setLight(on);
+      return;
+    }
+    this.#pendingLight = target;
+    this.afterTap = this.inYourHands ? 'controlled' : 'idle';
+    this.startingTap = true;
+    this.#machine.transition('tap');
+  }
+
+  /** You're steering him, even if he's paused for a staff tap. */
+  get inYourHands() {
+    return (
+      this.state === 'controlled' ||
+      (this.state === 'tap' && this.afterTap === 'controlled')
+    );
+  }
+
+  /** Ends wizard mode's effects on him. */
+  releaseControl() {
+    this.intent = vec(0, 0);
+    this.running = false;
+    this.ghost = false;
+  }
+
+  /** The staff has landed for the last time in the tap. */
+  get tapLanded() {
+    return this.#animation.frameIndex >= TAP_IMPACT_FRAME;
+  }
+
+  get tapFinished() {
+    return this.#animation.finished;
+  }
+
+  applyPendingLight() {
+    if (this.#pendingLight === null) return;
+    this.#lightTarget = this.#pendingLight;
+    this.#pendingLight = null;
   }
 
   /** A random nearby open spot on screen, or null if none turned up. */
@@ -410,7 +507,12 @@ export class Wizard implements Entity {
     this.previous = this.position;
     this.#machine.update(step);
     // Reduced motion stops motion he does on his own, not motion you ask for.
-    if (this.state === 'controlled' || !this.#environment.reducedMotion()) {
+    // The tap finishes even if reduced motion turns on partway through.
+    if (
+      this.state === 'controlled' ||
+      this.state === 'tap' ||
+      !this.#environment.reducedMotion()
+    ) {
       this.#animation.rate = this.#animationRate();
       this.#animation.update(step);
     }
