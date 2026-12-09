@@ -1,4 +1,4 @@
-/** Sandboxes for "A Wizard Moved Into My Blog". */
+/** Sandboxes for "I Built a Pixel Art Wizard Who Lives on My Blog". */
 
 const loop = {
   '/App.tsx': `import { useEffect, useRef, useState } from 'react';

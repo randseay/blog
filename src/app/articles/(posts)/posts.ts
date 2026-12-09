@@ -1,5 +1,5 @@
-import * as AWizardMovedInContent from '@articles/(posts)/a-wizard-moved-in/content.mdx';
-import AWizardMovedInPost from '@articles/(posts)/a-wizard-moved-in/content.mdx';
+import * as IBuiltAPixelArtWizardContent from '@articles/(posts)/i-built-a-pixel-art-wizard/content.mdx';
+import IBuiltAPixelArtWizardPost from '@articles/(posts)/i-built-a-pixel-art-wizard/content.mdx';
 import * as ConnectionCapitalContent from '@articles/(posts)/connection-capital/content.mdx';
 import ConnectionCapitalPost from '@articles/(posts)/connection-capital/content.mdx';
 import * as HowIBuiltMyBlogContent from '@articles/(posts)/how-i-built-my-blog/content.mdx';
@@ -10,14 +10,16 @@ import { infiniteScrollFiles } from '@articles/(posts)/react-infinite-scroll/fil
 
 export const posts = [
   {
-    title: AWizardMovedInContent?.title,
-    published: AWizardMovedInContent?.published,
-    author: AWizardMovedInContent?.author,
-    link: `/articles/${AWizardMovedInContent?.slug}`,
-    tags: AWizardMovedInContent?.tags.toSorted((a, b) => a.localeCompare(b)),
-    summary: AWizardMovedInContent?.summary,
-    emoji: AWizardMovedInContent?.emoji,
-    content: AWizardMovedInPost,
+    title: IBuiltAPixelArtWizardContent?.title,
+    published: IBuiltAPixelArtWizardContent?.published,
+    author: IBuiltAPixelArtWizardContent?.author,
+    link: `/articles/${IBuiltAPixelArtWizardContent?.slug}`,
+    tags: IBuiltAPixelArtWizardContent?.tags.toSorted((a, b) =>
+      a.localeCompare(b),
+    ),
+    summary: IBuiltAPixelArtWizardContent?.summary,
+    emoji: IBuiltAPixelArtWizardContent?.emoji,
+    content: IBuiltAPixelArtWizardPost,
   },
   {
     title: HowIBuiltMyBlogContent?.title,

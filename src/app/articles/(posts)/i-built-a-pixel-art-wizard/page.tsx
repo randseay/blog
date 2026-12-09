@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import {
   wizardFiles,
   type WizardExample,
-} from '@articles/(posts)/a-wizard-moved-in/files';
+} from '@articles/(posts)/i-built-a-pixel-art-wizard/files';
 import Editor from '@components/Editor';
 import Meta, { MetaProps } from '@components/Meta';
 import PageWrap from '@components/PageWrap';
@@ -11,7 +11,7 @@ import Prose from '@components/Prose';
 
 import Content from './content.mdx';
 
-export default function AWizardMovedInArticle() {
+export default function IBuiltAPixelArtWizardArticle() {
   return (
     <Suspense>
       <PageWrap>
