@@ -1,0 +1,80 @@
+import PostEmoji from '@components/PostEmoji';
+
+export const title = 'The Gravity Well of Success';
+export const published = null;
+export const edited = null;
+export const author = 'Rand Seay';
+export const slug = 'gravity-well-of-success';
+export const tags = ['ai', 'engineering'];
+export const summary =
+  'Strong guardrails make AI coding agents fall into success whether they mean to or not. Code is not cheap, and engineering fundamentals matter more than ever.';
+export const emoji = { char: '🪐', label: 'ringed planet', effect: 'spin' };
+
+# {title} <PostEmoji emoji={emoji} />
+
+<Meta date={published} edited={edited} tags={tags} />
+
+- Core claim: strongly enforce guardrails so AI coding agents can't help but fall into the gravity well of success.
+
+## The pit of success
+
+- Reference: Jeff Atwood, Falling Into The Pit of Success, Coding Horror, 2007-08-29.
+- Atwood credits Rico Mariani with coining the term for language design, and quotes Brad Abrams extending it to API design.
+- He contrasts it with Eric Lippert's pit of despair.
+- Idea: good languages, APIs, and apps make the right outcome the easy default, and when people fail, the design is at fault.
+- Quotable line: "a well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things"
+
+In 2007, Jeff Atwood wrote about
+[falling into the pit of success](https://blog.codinghorror.com/falling-into-the-pit-of-success/).
+
+## From a pit to a gravity well
+
+- Rand's view: agents take whatever path is open, so easy-to-do-right isn't enough. Make every path curve toward success. Make it inexorable.
+- Example: honest types, no `: any`, and type assertions banned by `typescript/consistent-type-assertions`, so the agent validates with zod.
+- Story: the earlier `no-unsafe-type-assertion` rule silently never ran without `--type-aware`. Verify a guardrail actually fires.
+- Example: every dependency pinned to an exact version.
+- Example: tests read like specifications and can't be passed by cheating.
+- Example: one `verify` script (typecheck, lint, format, test) the agent must pass.
+
+## Design the edges, delegate the middle
+
+- Rand designs around the edges: the APIs and the contracts. He cares about the decisions, and the coding harness handles the implementation.
+- A gray box, not a black box.
+- He verifies the harness did what he wanted through rigorous testing, strict lint and TypeScript settings, and end-to-end test harnesses.
+
+## Ask what liberties it took
+
+- Reviewing a human's code, you can trace their thinking and the assumptions they made.
+- With AI, the speed of decisions and the sheer amount of code make it hard to uncover assumptions, cognitive leaps, and subtle decisions the agent never surfaced.
+- Start by asking the agent directly: what assumptions did you make, and what small decisions did you make without telling me? Basically, what liberties did you take?
+- Then automate and enforce those small decisions into the path you prefer, or would have picked yourself, so the agent stays within your parameters while it's in the development loop.
+- Each answer becomes a new guardrail, so the gravity well gets deeper over time.
+- Possible example, from a 12/16 practice rep: the agent quietly switched event storage from the agreed by-service map to a flat one. Rand caught it in review, weighed the tradeoffs, and kept the flat map.
+- Possible example: "don't cast with `as`" started as a preference and became a lint rule the agent can't get around.
+
+## In practice
+
+- Story from a recent interview: Rand designed the system on a whiteboard first.
+- Then he worked with AI to turn the design into a plan in a markdown file, with checklists, committed to the project.
+- Then he had the coding harness write failing tests that assert what the code under test needs to do, not how it does it.
+- Optional, from that round: the harness ran ahead into implementation when he only wanted failing tests. Lesson: scope the first prompt hard.
+- Optional, from that round: the interviewer called out his commitment to TDD with AI and how carefully he reviewed the code. Decide whether to name the company.
+
+## Code is not cheap
+
+- Reference: Matt Pocock (AI Hero), "Software Fundamentals Matter More Than Ever," AI Engineer Europe 2026, https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding
+- The talk page's essay sums up his claim as "quickly producing code does not make code cheap." That's the page's wording, not a transcript quote, so attribute it to the talk page or confirm it in the video.
+- Generated code is not the same as a maintainable system. Regenerating code from specs without looking at the implementation made the codebase worse over time.
+- Entropy builds up when each change ignores the whole design, and AI makes it worse, because the quality of the existing codebase limits how well AI can contribute. Connects to the gravity well: a clean codebase pulls the next change toward success, and a messy one pulls it the other way.
+- When AI builds the wrong thing, it's usually a requirements failure. He has the AI interview the developer first (his "Grill Me" skill), then turns that into a PRD or issues. He finds plan mode too eager to start implementing. Connects to Rand's whiteboard-then-plan story.
+- A shared ubiquitous language from domain-driven design, written to markdown, improves planning and makes the model less verbose.
+- Fast feedback: static types, browser access for frontend work, automated tests, and TDD in small steps. LLMs tend to write too much before checking feedback. Connects to the harness running ahead in Rand's interview.
+- Deep modules with simple, testable interfaces. Shallow, fragmented modules are hard for AI to navigate.
+- Humans own interface design and direction. Less critical modules can be gray boxes, but sensitive areas like money deserve closer scrutiny. Same gray box idea as "Design the edges, delegate the middle."
+
+> Just because anyone can now build a roller coaster doesn't mean you throw out
+> the people who built them safely before.
+
+## Closing
+
+- What should a team do on Monday?

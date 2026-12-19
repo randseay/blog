@@ -1,3 +1,5 @@
+import * as GravityWellOfSuccessContent from '@articles/(posts)/gravity-well-of-success/content.mdx';
+import GravityWellOfSuccessPost from '@articles/(posts)/gravity-well-of-success/content.mdx';
 import * as IBuiltAPixelArtWizardContent from '@articles/(posts)/i-built-a-pixel-art-wizard/content.mdx';
 import IBuiltAPixelArtWizardPost from '@articles/(posts)/i-built-a-pixel-art-wizard/content.mdx';
 import * as ConnectionCapitalContent from '@articles/(posts)/connection-capital/content.mdx';
@@ -9,6 +11,19 @@ import InfiniteScrollPost from '@articles/(posts)/react-infinite-scroll/content.
 import { infiniteScrollFiles } from '@articles/(posts)/react-infinite-scroll/files';
 
 export const posts = [
+  {
+    title: GravityWellOfSuccessContent?.title,
+    published: GravityWellOfSuccessContent?.published,
+    edited: GravityWellOfSuccessContent?.edited,
+    author: GravityWellOfSuccessContent?.author,
+    link: `/articles/${GravityWellOfSuccessContent?.slug}`,
+    tags: GravityWellOfSuccessContent?.tags.toSorted((a, b) =>
+      a.localeCompare(b),
+    ),
+    summary: GravityWellOfSuccessContent?.summary,
+    emoji: GravityWellOfSuccessContent?.emoji,
+    content: GravityWellOfSuccessPost,
+  },
   {
     title: IBuiltAPixelArtWizardContent?.title,
     published: IBuiltAPixelArtWizardContent?.published,
