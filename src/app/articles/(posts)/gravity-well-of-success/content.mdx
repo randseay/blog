@@ -1,7 +1,7 @@
 import PostEmoji from '@components/PostEmoji';
 
 export const title = 'The Gravity Well of Success';
-export const published = '2026-12-27';
+export const published = '2026-12-29';
 export const edited = null;
 export const author = 'Rand Seay';
 export const slug = 'gravity-well-of-success';
@@ -14,14 +14,9 @@ export const emoji = { char: '🪐', label: 'ringed planet', effect: 'spin' };
 
 <Meta date={published} edited={edited} tags={tags} />
 
-{/* TODO: Remove core claim before publishing */}
-
-- Core claim: strongly enforce guardrails so AI coding agents can't help but fall into the gravity well of success. This is an intentional severity increase over "the pit of success".
-- Shortish and narrative, about 800 to 1,000 words. No company names.
-
 In a recent interview, I was tasked with designing and building a small distributed system with an AI coding agent. This was my first interview where AI had been allowed, and I was eager to show how I use it to build software. I sketched the design on a whiteboard first, then I worked with the agent to turn it into a plan, a markdown file with checklists, and committed it to the repo. Finally I asked for exactly one thing: build failing tests that describe what the code should do, not how it does it.
 
-The agent began writing tests as I navigated away from my terminal to review the code in my IDE. By the time I had reviewed the tests and pulled up my terminal again, the agent had written the implementation too.
+The agent began writing tests as I navigated away from my terminal to review the code in my IDE. By the time I had reviewed the tests and pulled up my terminal again, the agent hadn't stopped at that.
 
 "Uh, it looks like Claude built the implementation too," I sputtered.
 
@@ -39,16 +34,6 @@ Rico Mariani coined the pit of success when talking about language design, and A
 
 Annoying works on people. An agent doesn't get annoyed. It charges ahead while throwing phrases like "You're absolutely right" and "This confirms it". In the interview and in my daily work, I've watched agents make intuitive leaps they never mention and subtle decisions at breakneck speed. Nudges and patterns help, but they aren't nearly strong enough to keep a determined agent on track. So I want to raise the stakes. A pit is something you might fall into. A gravity well bends every path toward its center, and the deeper it gets, the harder it is to climb out. Successful patterns need to be inexorable.
 
-{/* Outline points */}
-
-- Reference: Jeff Atwood, Falling Into The Pit of Success, Coding Horror, 2007-08-29.
-- Atwood credits Rico Mariani with coining the term for language design, and quotes Brad Abrams extending it to API design. He contrasts it with Eric Lippert's pit of despair.
-- Idea: good languages, APIs, and apps make the right outcome the easy default, and when people fail, the design is at fault.
-- Quotable line: "a well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things"
-- Easy-to-do-right was enough when the developer was a person you could nudge.
-- Agents take whatever path is open, at a speed no reviewer can match. So raise the stakes: make every path curve toward success. Make it inexorable.
-- The severity increase is the point: a pit is something you might fall into, a gravity well is something you that is hard to escape.
-
 ## Building the well
 
 The well starts with fundamentals. I design around the edges of the implementation: the APIs and the contracts. I care a lot about the decisions the agent will run into, and I let it handle the implementation. Matt Pocock put it well in his talk [Software Fundamentals Matter More Than Ever](https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding): "Design the interface, delegate the implementation." He treats the modules behind those interfaces as gray boxes. I have a good idea of what's happening inside them, but they aren't my chief concern.
@@ -57,20 +42,9 @@ Then I build guardrails that enforce those decisions as the agent works. A lot o
 
 Here's one of mine. I don't want type assertions in my TypeScript. Casting with `as` tells the compiler to just trust you, and it's an easy way out when the types get in the way. For a while that was a preference I kept repeating. Now it's a lint rule, `typescript/consistent-type-assertions`, and the agent can't get around it, so it validates the data with zod instead. The agent doesn't have to remember what I like, because the wrong path isn't there anymore.
 
-The same goes for honest types with no explicit or implicit `any`, dependencies pinned to exact versions, strict lint and TypeScript settings, and tests that read like specifications and can't be passed by cheating. All of it runs through one `verify` script the agent has to pass before it's done.
+The same goes for honest types with no explicit or implicit `any`, dependencies pinned to exact versions, strict lint and TypeScript settings, and tests that read like specifications and can't be passed by cheating. End-to-end harnesses let the agent check its work the way a user would, instead of trusting that green unit tests mean it works. I bundle all of these into one `verify` script. If it fails, the agent isn't done, no matter how confident it sounds.
 
 One warning from experience: make sure your guardrails actually fire. An earlier version of my type assertion rule, `no-unsafe-type-assertion`, silently never ran because it needed a `--type-aware` flag I wasn't passing. A guardrail you think you have is worse than none.
-
-{/* Outline points */}
-
-- Rand designs around the edges: the APIs and the contracts. He cares about the decisions, and the coding harness handles the implementation. A gray box, not a black box.
-- The guardrails enforce those decisions, and he verifies the harness did what he wanted:
-  - Honest types: no `: any`, and type assertions banned by `typescript/consistent-type-assertions`, so the agent validates with zod.
-  - Every dependency pinned to an exact version.
-  - Tests that read like specifications and can't be passed by cheating.
-  - Strict lint and TypeScript settings, and end-to-end test harnesses.
-  - One `verify` script (typecheck, lint, format, test) the agent must pass.
-- Aside: the earlier `no-unsafe-type-assertion` rule silently never ran without `--type-aware`. A guardrail you think you have is worse than none, so verify it actually fires.
 
 ## Ask what liberties it took
 
@@ -80,28 +54,14 @@ I almost always find something I want to change. During a practice run, an agent
 
 Then I turn as many of those answers as I can into guardrails, so the agent stays inside my parameters the next time around. Every answer makes the well a little deeper.
 
-{/* Outline points */}
-
-- Reviewing a human's code, you can trace their thinking and the assumptions they made. After you learn what things it decided for itself, automate them and tighten down the rails even more.
-- With AI, the speed of decisions and the sheer amount of code make it hard to uncover assumptions, cognitive leaps, and subtle decisions the agent never surfaced.
-- Start by asking the agent directly: what assumptions did you make, and what small decisions did you make without telling me? Basically, what liberties did you take?
-- Then automate and enforce those small decisions into the path you prefer, or would have picked yourself, so the agent stays within your parameters while it's in the development loop.
-- Each answer becomes a new guardrail, so the gravity well gets deeper over time.
-- Possible example, from a practice rep: the agent quietly switched event storage from the agreed by-service map to a flat one. Rand caught it in review, weighed the tradeoffs, and kept the flat map.
-- Possible example: "don't cast with `as`" started as a preference and became a lint rule the agent can't get around.
-
-## Closing (heading TBD)
-
-{/* TODO: Confirm both Pocock quotes in the video. They come from the ai.engineer transcript, at about 3:35 and 15:17. */}
+## Finally
 
 In that same talk, Pocock pushes back on the idea that AI makes code cheap:
 
 > "I think code is not cheap. In fact, bad code is the most expensive it's ever been."
 
-I couldn't agree more. Certain aspects of working with AI are much faster than they have ever been. And that means the guardrails and direction should be firmer than they ever have been. Just because anyone can build a roller coaster doesn't mean you ignore the principles that have been guiding how they are to be built safely and reliably for decades.
+I couldn't agree more. Writing code has never been faster, and neither has writing bad code. And that means the guardrails and direction should be firmer than they ever have been.
 
-{/* Outline points */}
+That interview still makes me wince a little. But it taught me more about working with agents than any smooth session has. If I want the agent to stop, I have to build the stop.
 
-- One linked sentence for Pocock, as a paraphrase: Matt Pocock argues software fundamentals matter more than ever in the age of AI coding. https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding
-- If quoting, the talk page's write-up says "quickly producing code does not make code cheap." That's the page's wording, so confirm it in the video before attributing it to him.
-- End on Rand's line:
+Just because anyone can build a roller coaster now doesn't mean you throw out the people who have been building them safely for decades.
