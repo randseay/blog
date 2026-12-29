@@ -1,0 +1,67 @@
+import PostEmoji from '@components/PostEmoji';
+
+export const title = 'The Gravity Well of Success';
+export const published = '2026-12-29';
+export const edited = null;
+export const author = 'Rand Seay';
+export const slug = 'gravity-well-of-success';
+export const tags = ['dev', 'ai'];
+export const summary =
+  'Strong guardrails make AI coding agents fall into success whether they mean to or not. Code is not cheap, and engineering fundamentals matter more than ever.';
+export const emoji = { char: '🪐', label: 'ringed planet', effect: 'spin' };
+
+# {title} <PostEmoji emoji={emoji} />
+
+<Meta date={published} edited={edited} tags={tags} />
+
+In a recent interview, I was tasked with designing and building a small distributed system with an AI coding agent. This was my first interview where AI had been allowed, and I was eager to show how I use it to build software. I sketched the design on a whiteboard first, then I worked with the agent to turn it into a plan, a markdown file with checklists, and committed it to the repo. Finally I asked for exactly one thing: build failing tests that describe what the code should do, not how it does it.
+
+The agent began writing tests as I navigated away from my terminal to review the code in my IDE. By the time I had reviewed the tests and pulled up my terminal again, the agent hadn't stopped at that.
+
+"Uh, it looks like Claude built the implementation too," I sputtered.
+
+The implementation worked flawlessly, but I was flustered. As I tried to roll with it and shove down my embarrassment, the interviewer graciously told me he appreciated my commitment to test-driven development. Normally I have precise control over the harness, and I had looked away just long enough to read some tests. With a _slightly_ too loosely worded prompt and an open path, the agent was off and running.
+
+One piece of writing that made a huge impression on my career is Jeff Atwood's 2007 post, [Falling Into The Pit of Success](https://blog.codinghorror.com/falling-into-the-pit-of-success/). "How do we make the right thing the easy thing?" is one of my favorite questions to ask when I'm designing an API or reviewing a teammate's code. It's a gentle idea. It assumes the person on the other end wants to do the right thing and just needs a nudge.
+
+At the speed agents work, a nudge isn't enough.
+
+## From a pit to a gravity well
+
+Rico Mariani coined the pit of success when talking about language design, and Atwood sets it against Eric Lippert's "Pit of Despair," his nickname for C++. The idea is that good languages, APIs, and apps make the right outcome the easy default, and when people fail, the design is at fault. As Atwood puts it:
+
+> A well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things.
+
+Annoying works on people. An agent doesn't get annoyed. It charges ahead while throwing phrases like "You're absolutely right" and "This confirms it." In the interview and in my daily work, I've watched agents make intuitive leaps they never mention and subtle decisions at breakneck speed. Nudges and patterns help, but they aren't nearly strong enough to keep a determined agent on track. So I want to raise the stakes. A pit is something you might fall into. A gravity well bends every path toward its center, and the deeper it gets, the harder it is to climb out. Successful patterns need to be inexorable.
+
+## Building the well
+
+The well starts with fundamentals. I design around the edges of the implementation: the APIs and the contracts. I care a lot about the decisions the agent will run into, and I let it handle the implementation. Matt Pocock put it well in his talk [Software Fundamentals Matter More Than Ever](https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding): "Design the interface, delegate the implementation." He treats the modules behind those interfaces as gray boxes. I have a good idea of what's happening inside them, but they aren't my chief concern.
+
+Then I build guardrails that enforce those decisions as the agent works. A lot of the code LLMs were trained on contains the shortcuts and tech debt that developers spend their careers trying to avoid. Those shortcuts show up just as fast as everything else, so the rules have to fire just as fast.
+
+Here's one of mine. I don't want type assertions in my TypeScript. Casting with `as` tells the compiler to just trust you, and it's an easy way out when the types get in the way. For a while that was a preference I kept repeating. Now it's a lint rule, `typescript/consistent-type-assertions`, and the agent can't get around it, so it validates the data with zod instead. The agent doesn't have to remember what I like, because the wrong path isn't there anymore.
+
+The same goes for honest types with no explicit or implicit `any`, dependencies pinned to exact versions, strict lint and TypeScript settings, and tests that read like specifications and can't be passed by cheating. End-to-end harnesses let the agent check its work the way a user would, instead of trusting that green unit tests mean it works. I bundle all of these into one `verify` script. If it fails, the agent isn't done, no matter how confident it sounds.
+
+One warning from experience: make sure your guardrails actually fire. An earlier version of my type assertion rule, `no-unsafe-type-assertion`, silently never ran because it needed a `--type-aware` flag I wasn't passing. A guardrail you think you have is worse than none.
+
+## Ask what liberties it took
+
+When I review a teammate's code, I can usually trace their thinking. I can see where they made an assumption and ask them about it. With an agent, the decisions come so fast and the code comes in such volume that the assumptions get buried. So I read the code, and then I just ask. What assumptions did you make? What small decisions did you make without telling me? Basically, what liberties did you take?
+
+I almost always find something I want to change. During a practice run, an agent quietly switched how it stored events, from the map grouped by service that we had agreed on to a single flat map. It never mentioned it. I caught it in review, weighed the tradeoffs, and actually kept the flat map. But I wanted that to be my call.
+
+Then I turn as many of those answers as I can into guardrails, so the agent stays inside my parameters the next time around. Every answer makes the well a little deeper.
+
+## Finally
+
+In that same talk, Pocock pushes back on the idea that AI makes code cheap:
+
+> I think code is not cheap. In fact, bad code is the most expensive it's ever been.
+
+I couldn't agree more. Writing code has never been faster, and neither has writing bad code. And that means the guardrails and direction should be firmer than they ever have been.
+
+That interview still makes me wince a little. But it taught me more about working with agents than any smooth session has. If I want the agent to stop, I have to build the stop.
+
+Just because anyone can build a roller coaster now doesn't mean you throw out the people who have been building them safely for decades.
