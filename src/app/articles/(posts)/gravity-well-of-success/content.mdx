@@ -14,67 +14,86 @@ export const emoji = { char: '🪐', label: 'ringed planet', effect: 'spin' };
 
 <Meta date={published} edited={edited} tags={tags} />
 
-- Core claim: strongly enforce guardrails so AI coding agents can't help but fall into the gravity well of success.
+{/* TODO: Remove core claim before publishing */}
 
-## The pit of success
+- Core claim: strongly enforce guardrails so AI coding agents can't help but fall into the gravity well of success. This is an intentional severity increase over "the pit of success".
+- Shortish and narrative, about 800 to 1,000 words. No company names.
 
-- Reference: Jeff Atwood, Falling Into The Pit of Success, Coding Horror, 2007-08-29.
-- Atwood credits Rico Mariani with coining the term for language design, and quotes Brad Abrams extending it to API design.
-- He contrasts it with Eric Lippert's pit of despair.
-- Idea: good languages, APIs, and apps make the right outcome the easy default, and when people fail, the design is at fault.
-- Quotable line: "a well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things"
+In a recent interview, I was tasked with designing and building a small
+distributed system with an AI coding agent. This was my first interview where AI had been allowed, and I was eager to show how I use it to build software. I sketched the design on a whiteboard first. Then I worked with the
+agent to turn it into a plan, a markdown file with checklists, and committed it
+to the repo. Then I asked for exactly one thing: build failing tests that describe
+what the code should do, not how it does it.
 
-In 2007, Jeff Atwood wrote about
-[falling into the pit of success](https://blog.codinghorror.com/falling-into-the-pit-of-success/).
+The agent began writing tests as I navigated away from my terminal to review the code in my IDE. By the time I had reviewed the tests and pulled up terminal again, the agent had written the implementation too.
+
+The implementation worked flawlessly, but I was still flustered. I was embarrassed the agent had overrun my direction and was charging ahead. The interviewer appreciated my commitment to test-driven development, but I was disappointed. Normally I have precise control over the harness, it I was frustrated at how this was playing out. It's important to remember that the agent will take the path that is open, and it'll take it fast.
+
+I've loved Jeff Atwood's post about the pit of success for my entire career.
+"How do we make the right thing the easy thing?" is one of my favorite questions
+to ask when I'm designing an API or reviewing a teammate's code. It's a gentle
+idea. It assumes the person on the other end wants to do the right thing and
+just needs a nudge.
+
+At the speed agents work, a nudge isn't enough.
 
 ## From a pit to a gravity well
 
-- Rand's view: agents take whatever path is open, so easy-to-do-right isn't enough. Make every path curve toward success. Make it inexorable.
-- Example: honest types, no `: any`, and type assertions banned by `typescript/consistent-type-assertions`, so the agent validates with zod.
-- Story: the earlier `no-unsafe-type-assertion` rule silently never ran without `--type-aware`. Verify a guardrail actually fires.
-- Example: every dependency pinned to an exact version.
-- Example: tests read like specifications and can't be passed by cheating.
-- Example: one `verify` script (typecheck, lint, format, test) the agent must pass.
+In 2007, Jeff Atwood wrote about
+[falling into the pit of success](https://blog.codinghorror.com/falling-into-the-pit-of-success/). The pit of success contrasts with Eric Lippert's pit of despair. It is the idea that good languages, APIs, and apps make the right outcome the easy default, and when people fail the design is at fault.
 
-## Design the edges, delegate the middle
+> "a well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things"
 
-- Rand designs around the edges: the APIs and the contracts. He cares about the decisions, and the coding harness handles the implementation.
-- A gray box, not a black box.
-- He verifies the harness did what he wanted through rigorous testing, strict lint and TypeScript settings, and end-to-end test harnesses.
+As I experienced in the interview and in my daily work with powerful agentic harnesses, nudges and patterns help, but aren't nearly strong enough to keep a determined agent on the right track. They make intuitive leaps that they do not report back to you, and subtle decisions at breakneck speeds. Careful review can turn up many discussion points and assumptions. So it is clearly time to raise the stakes of the "pit of success", and make every path curve towards success. Successful patterns need to be inexorable.
+
+{/* Outline points */}
+
+- Reference: Jeff Atwood, Falling Into The Pit of Success, Coding Horror, 2007-08-29.
+- Atwood credits Rico Mariani with coining the term for language design, and quotes Brad Abrams extending it to API design. He contrasts it with Eric Lippert's pit of despair.
+- Idea: good languages, APIs, and apps make the right outcome the easy default, and when people fail, the design is at fault.
+- Quotable line: "a well-designed system makes it easy to do the right things and annoying (but not impossible) to do the wrong things"
+- Easy-to-do-right was enough when the developer was a person you could nudge.
+- Agents take whatever path is open, at a speed no reviewer can match. So raise the stakes: make every path curve toward success. Make it inexorable.
+- The severity increase is the point: a pit is something you might fall into, a gravity well is something you that is hard to escape.
+
+## Building the well
+
+When building strong guardrails for agentic harnesses, it is more crucial than ever to have your software engineering fundamentals clear. Design around the edges of the implementation. The APIs and the contracts. Anticipate and care about the decisions the agent will come across, but let the harness handle the implementation. Matt Pocock introduces the idea of a "gray box" instead of a "black box". You should have a good idea what is happening inside these boundaries, but they are not your chief concern.
+
+Then build the guardrails that will enforce these decisions as they happen. Make heavy use of linters with strict settings, code formatting standards, honest types with no shady assertions, sky-high test coverage standards, pinned dependencies, tests that read like specifications and can't be passed by cheating, etc. A lot of code that LLMs were trained on contain the shortcuts and "tech debt" that developers try to avoid. Enforce the optimal code, because the process of producing it happens quickly.
+
+{/* Outline points */}
+
+- Rand designs around the edges: the APIs and the contracts. He cares about the decisions, and the coding harness handles the implementation. A gray box, not a black box.
+- The guardrails enforce those decisions, and he verifies the harness did what he wanted:
+  - Honest types: no `: any`, and type assertions banned by `typescript/consistent-type-assertions`, so the agent validates with zod.
+  - Every dependency pinned to an exact version.
+  - Tests that read like specifications and can't be passed by cheating.
+  - Strict lint and TypeScript settings, and end-to-end test harnesses.
+  - One `verify` script (typecheck, lint, format, test) the agent must pass.
+- Aside: the earlier `no-unsafe-type-assertion` rule silently never ran without `--type-aware`. A guardrail you think you have is worse than none, so verify it actually fires.
 
 ## Ask what liberties it took
 
-- Reviewing a human's code, you can trace their thinking and the assumptions they made.
+When working with coding harnesses, read the code it produces and ask it what liberties it took, what assumptions it made, and what subtle decisions it moved through. It is extremely common for me to find things I want to change about the harness's implementation. Be sure to reduce the load on you by enforcing as many of those decisions ahead of time as you can.
+
+{/* Outline points */}
+
+- Reviewing a human's code, you can trace their thinking and the assumptions they made. After you learn what things it decided for itself, automate them and tighten down the rails even more.
 - With AI, the speed of decisions and the sheer amount of code make it hard to uncover assumptions, cognitive leaps, and subtle decisions the agent never surfaced.
 - Start by asking the agent directly: what assumptions did you make, and what small decisions did you make without telling me? Basically, what liberties did you take?
 - Then automate and enforce those small decisions into the path you prefer, or would have picked yourself, so the agent stays within your parameters while it's in the development loop.
 - Each answer becomes a new guardrail, so the gravity well gets deeper over time.
-- Possible example, from a 12/16 practice rep: the agent quietly switched event storage from the agreed by-service map to a flat one. Rand caught it in review, weighed the tradeoffs, and kept the flat map.
+- Possible example, from a practice rep: the agent quietly switched event storage from the agreed by-service map to a flat one. Rand caught it in review, weighed the tradeoffs, and kept the flat map.
 - Possible example: "don't cast with `as`" started as a preference and became a lint rule the agent can't get around.
 
-## In practice
+## Closing (heading TBD)
 
-- Story from a recent interview: Rand designed the system on a whiteboard first.
-- Then he worked with AI to turn the design into a plan in a markdown file, with checklists, committed to the project.
-- Then he had the coding harness write failing tests that assert what the code under test needs to do, not how it does it.
-- Optional, from that round: the harness ran ahead into implementation when he only wanted failing tests. Lesson: scope the first prompt hard.
-- Optional, from that round: the interviewer called out his commitment to TDD with AI and how carefully he reviewed the code. Decide whether to name the company.
+{/* Outline points */}
 
-## Code is not cheap
-
-- Reference: Matt Pocock (AI Hero), "Software Fundamentals Matter More Than Ever," AI Engineer Europe 2026, https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding
-- The talk page's essay sums up his claim as "quickly producing code does not make code cheap." That's the page's wording, not a transcript quote, so attribute it to the talk page or confirm it in the video.
-- Generated code is not the same as a maintainable system. Regenerating code from specs without looking at the implementation made the codebase worse over time.
-- Entropy builds up when each change ignores the whole design, and AI makes it worse, because the quality of the existing codebase limits how well AI can contribute. Connects to the gravity well: a clean codebase pulls the next change toward success, and a messy one pulls it the other way.
-- When AI builds the wrong thing, it's usually a requirements failure. He has the AI interview the developer first (his "Grill Me" skill), then turns that into a PRD or issues. He finds plan mode too eager to start implementing. Connects to Rand's whiteboard-then-plan story.
-- A shared ubiquitous language from domain-driven design, written to markdown, improves planning and makes the model less verbose.
-- Fast feedback: static types, browser access for frontend work, automated tests, and TDD in small steps. LLMs tend to write too much before checking feedback. Connects to the harness running ahead in Rand's interview.
-- Deep modules with simple, testable interfaces. Shallow, fragmented modules are hard for AI to navigate.
-- Humans own interface design and direction. Less critical modules can be gray boxes, but sensitive areas like money deserve closer scrutiny. Same gray box idea as "Design the edges, delegate the middle."
+- One linked sentence for Pocock, as a paraphrase: Matt Pocock argues software fundamentals matter more than ever in the age of AI coding. https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding
+- If quoting, the talk page's write-up says "quickly producing code does not make code cheap." That's the page's wording, so confirm it in the video before attributing it to him.
+- End on Rand's line:
 
 > Just because anyone can now build a roller coaster doesn't mean you throw out
 > the people who built them safely before.
-
-## Closing
-
-- What should a team do on Monday?
