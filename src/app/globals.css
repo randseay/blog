@@ -166,6 +166,8 @@ body {
  */
 @layer components {
   .wizard-mode-surface {
+    /* Restated so surfaces outside the frame, like his note, get the edge too. */
+    --frame: var(--color-amber-500);
     background-color: var(--color-wizard-bar);
     color: var(--color-gray-900);
     border: 1px solid color-mix(in oklab, var(--frame) 60%, transparent);
@@ -173,6 +175,7 @@ body {
   }
 
   .dark .wizard-mode-surface {
+    --frame: var(--color-blue-300);
     background-color: var(--color-blue-200);
   }
 }

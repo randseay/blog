@@ -3,7 +3,8 @@ import type { Vec2 } from '../engine/vector';
 /**
  * Makes the wizard clickable even though the canvas ignores pointer events.
  * Hovering him shows a pointer cursor, and clicking him is swallowed so a link
- * underneath doesn't fire too.
+ * underneath doesn't fire too. Wizard mode is keyboard only for now, so on
+ * touch screens a tap pokes him instead.
  */
 export class PointerInput {
   /** Set on <html> while hovering him; see `globals.css`. */
@@ -11,12 +12,18 @@ export class PointerInput {
 
   #hitTest: (point: Vec2) => boolean;
   #onActivate: () => void;
+  #onPoke: () => void;
   #enabled = true;
   #fine = matchMedia('(pointer: fine)');
 
-  constructor(hitTest: (point: Vec2) => boolean, onActivate: () => void) {
+  constructor(
+    hitTest: (point: Vec2) => boolean,
+    onActivate: () => void,
+    onPoke: () => void,
+  ) {
     this.#hitTest = hitTest;
     this.#onActivate = onActivate;
+    this.#onPoke = onPoke;
     addEventListener('pointermove', this.#onMove, { passive: true });
     addEventListener('click', this.#onClick, { capture: true });
   }
@@ -33,21 +40,22 @@ export class PointerInput {
     this.#setHover(false);
   }
 
-  #active(point: Vec2) {
-    // Wizard mode is keyboard only for now, so taps on touch screens pass through.
-    return this.#enabled && this.#fine.matches && this.#hitTest(point);
+  #hits(point: Vec2) {
+    return this.#enabled && this.#hitTest(point);
   }
 
   #onMove = (event: PointerEvent) => {
-    this.#setHover(this.#active({ x: event.clientX, y: event.clientY }));
+    const point = { x: event.clientX, y: event.clientY };
+    this.#setHover(this.#fine.matches && this.#hits(point));
   };
 
   #onClick = (event: MouseEvent) => {
-    if (!this.#active({ x: event.clientX, y: event.clientY })) return;
+    if (!this.#hits({ x: event.clientX, y: event.clientY })) return;
     event.preventDefault();
     event.stopPropagation();
     this.#setHover(false);
-    this.#onActivate();
+    if (this.#fine.matches) this.#onActivate();
+    else this.#onPoke();
   };
 
   #setHover(hovering: boolean) {

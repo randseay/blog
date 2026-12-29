@@ -15,6 +15,8 @@ import { useWizard } from './WizardProvider';
 /** Only downloaded once someone runs `wizard.tune()` in the console. */
 const TuningPanel = dynamic(() => import('./TuningPanel'));
 const TUNING_OPEN_KEY = 'wizard:tuning-open';
+/** How long his note stays up after a tap on a touch screen, in ms. */
+const POKE_NOTE_DURATION = 4000;
 
 declare global {
   interface Window {
@@ -45,6 +47,8 @@ export default function Wizard() {
       localStorage.getItem(TUNING_OPEN_KEY) === 'true',
   );
 
+  /** When he was last tapped on a touch screen; shows his note for a bit. */
+  const [pokedAt, setPokedAt] = useState<number | null>(null);
   const darkRef = useRef(false);
   const controllingRef = useRef(false);
   const { controlling, setControlling, setReady, game, setGame } = useWizard();
@@ -105,6 +109,7 @@ export default function Wizard() {
         return;
       }
       game.events.on('activate', () => setControlling(true));
+      game.events.on('poke', () => setPokedAt(Date.now()));
       game.events.on('target', setTarget);
       game.events.on('navigate', ({ href }) => {
         const url = new URL(href, location.href);
@@ -133,6 +138,12 @@ export default function Wizard() {
     };
   }, [router, setReady, setControlling, setGame]);
 
+  useEffect(() => {
+    if (pokedAt === null) return;
+    const timeout = setTimeout(() => setPokedAt(null), POKE_NOTE_DURATION);
+    return () => clearTimeout(timeout);
+  }, [pokedAt]);
+
   const tuningPanel =
     tuningOpen && game ? (
       <TuningPanel game={game} onClose={() => window.wizard?.tune(false)} />
@@ -145,6 +156,20 @@ export default function Wizard() {
         aria-hidden
         className="pointer-events-none fixed inset-0 z-40 h-full w-full print:hidden"
       />
+      {pokedAt !== null && game && (
+        // Above his hat, until wizard mode works on touch screens.
+        <div
+          key={pokedAt}
+          ref={(element) =>
+            element ? game.follow(element, 'head') : undefined
+          }
+          className="pointer-events-none fixed top-0 left-0 z-50 print:hidden"
+        >
+          <output className="wizard-mode-surface block w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-lg px-3 py-2 text-center text-sm">
+            Mobile magic coming soon!
+          </output>
+        </div>
+      )}
       {controlling ? (
         <WizardModeDialog onClose={() => setControlling(false)}>
           {target && game && (
