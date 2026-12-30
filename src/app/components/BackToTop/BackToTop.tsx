@@ -20,7 +20,9 @@ export default function BackToTop() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const measure = () => setScrollable(root.scrollHeight > innerHeight + 1);
+    function measure() {
+      setScrollable(root.scrollHeight > innerHeight + 1);
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
     addEventListener('resize', measure);
@@ -32,7 +34,7 @@ export default function BackToTop() {
 
   if (!scrollable) return null;
 
-  const toTop = () => {
+  function toTop() {
     if (controlling && game) {
       scrollTo({ top: 0, behavior: 'instant' });
       game.enter({ delay: JUMP_DELAY });
@@ -40,7 +42,7 @@ export default function BackToTop() {
     }
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
-  };
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-5xl justify-center px-4 pb-16">

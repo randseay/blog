@@ -371,12 +371,14 @@ describe('ghost mode', () => {
 
 describe('obstacles', () => {
   const wall = { x: 450, y: 0, width: 100, height: 600 };
-  const blocked = (feet: {
+  function blocked(feet: {
     x: number;
     y: number;
     width: number;
     height: number;
-  }) => feet.x < wall.x + wall.width && wall.x < feet.x + feet.width;
+  }): boolean {
+    return feet.x < wall.x + wall.width && wall.x < feet.x + feet.width;
+  }
 
   test('stops at an obstacle and slides along it', () => {
     const wizard = createWizard({ blocked });
@@ -409,10 +411,12 @@ describe('obstacles', () => {
 });
 
 describe('staff tap', () => {
-  const steps = (wizard: Wizard, seconds: number) => {
+  function steps(wizard: Wizard, seconds: number) {
     for (let i = 0; i < Math.round(seconds * 60); i++) wizard.update(1 / 60);
-  };
-  const intensity = (wizard: Wizard) => wizard.parts(1).light.intensity;
+  }
+  function intensity(wizard: Wizard): number {
+    return wizard.parts(1).light.intensity;
+  }
 
   test('taps twice, then lights up on the second landing', () => {
     const wizard = createWizard();

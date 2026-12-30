@@ -51,8 +51,10 @@ export const DEFAULT_TUNING: Readonly<WizardTuning> = {
  * of speed rather than linearly: a front-facing walk hides a little foot
  * slide, and a linear cycle looks frantic once he's steered or running.
  */
-export const strideRate = (speed: number, strideSpeed: number) =>
-  Math.sqrt(speed / strideSpeed);
+export function strideRate(speed: number, strideSpeed: number): number {
+  return Math.sqrt(speed / strideSpeed);
+}
+
 /** Seconds the light takes to fully turn on or off. */
 const LIGHT_FADE = 0.4;
 /** A beat after the staff lands before the light switches, so it lands first. */

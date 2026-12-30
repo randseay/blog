@@ -3,5 +3,8 @@
   "plugins": ["react", "typescript", "nextjs", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "func-style": ["error", "declaration", { "allowArrowFunctions": false }]
   }
 }

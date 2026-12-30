@@ -41,11 +41,14 @@ export function moveIntent(held: Iterable<string>): Vec2 {
   return length === 0 ? vec(0, 0) : vec(x / length, y / length);
 }
 
-const isEditable = (target: EventTarget | null) =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  target instanceof HTMLSelectElement ||
-  (target instanceof HTMLElement && target.isContentEditable);
+function isEditable(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    (target instanceof HTMLElement && target.isContentEditable)
+  );
+}
 
 /** Tracks held movement keys and reports action presses while attached. */
 export class KeyboardInput {

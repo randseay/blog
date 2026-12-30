@@ -159,12 +159,14 @@ describe('World', () => {
 });
 
 describe('entrance', () => {
-  const page = (anchor: Rect | null): PageSource => ({
-    interactables: () => [],
-    obstacles: () => [],
-    spawnAnchor: () => anchor,
-    scrollBy: () => 0,
-  });
+  function page(anchor: Rect | null): PageSource {
+    return {
+      interactables: () => [],
+      obstacles: () => [],
+      spawnAnchor: () => anchor,
+      scrollBy: () => 0,
+    };
+  }
   const size = { width: 96, height: 96 };
   const bounds = { width: 1280, height: 800 };
 

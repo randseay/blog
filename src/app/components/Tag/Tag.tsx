@@ -17,7 +17,7 @@ export default function Tag({ tag, variant = 'small', selected }: TagProps) {
   const isArticlesPage = pathname === '/articles';
 
   // Helper to update the URL
-  const setTag = (tag: string | null) => {
+  function setTag(tag: string | null) {
     const params = new URLSearchParams(searchParams.toString());
     if (tag) {
       params.set('tag', tag);
@@ -25,7 +25,7 @@ export default function Tag({ tag, variant = 'small', selected }: TagProps) {
       params.delete('tag');
     }
     router.replace(`?${params.toString()}`, { scroll: false });
-  };
+  }
 
   const tagClassNames = classNames(
     'rounded-full px-3 py-1 font-semibold inline-block',

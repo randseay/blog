@@ -86,8 +86,9 @@ export const EFFECTS = {
 
 export type EffectName = keyof typeof EFFECTS;
 
-export const isEffectName = (name: string | null): name is EffectName =>
-  name !== null && Object.hasOwn(EFFECTS, name);
+export function isEffectName(name: string | null): name is EffectName {
+  return name !== null && Object.hasOwn(EFFECTS, name);
+}
 
 /** Plays an effect unless one is already playing, so mashing doesn't stack. */
 export function playEffect(element: HTMLElement, name: EffectName) {

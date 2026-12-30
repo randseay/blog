@@ -90,14 +90,15 @@ export async function createGame({
 
   const page = new DomPageSource();
   const world = new World(page);
-  const entrance = () =>
-    world.entrance(
+  function entrance() {
+    return world.entrance(
       { width: canvas.clientWidth, height: canvas.clientHeight },
       {
         width: manifest.frameWidth * ART_SCALE,
         height: manifest.frameHeight * ART_SCALE,
       },
     );
+  }
 
   const wizard = new Wizard({
     clips: createClipLibrary(manifest),
@@ -125,13 +126,13 @@ export async function createGame({
     frameHeight: manifest.frameHeight,
     artScale: ART_SCALE,
   });
-  const resize = () => {
+  function resize() {
     renderer.resize({
       width: canvas.clientWidth,
       height: canvas.clientHeight,
       pixelRatio: devicePixelRatio,
     });
-  };
+  }
   resize();
 
   const keyboard = new KeyboardInput((action) => {
@@ -140,7 +141,7 @@ export async function createGame({
   });
 
   /** Pixel-accurate: only his opaque pixels count, not his whole frame. */
-  const hitsWizard = ({ x, y }: Vec2) => {
+  function hitsWizard({ x, y }: Vec2): boolean {
     const { frame, position } = wizard.parts(1).sprite;
     const artX = (x - position.x) / ART_SCALE;
     const artY = (y - position.y) / ART_SCALE;
@@ -150,7 +151,7 @@ export async function createGame({
       artX < manifest.frameWidth &&
       artY < manifest.frameHeight;
     return inFrame && mask.isOpaque(frame.x + artX, frame.y + artY);
-  };
+  }
   const pointer = new PointerInput(
     hitsWizard,
     () => world.events.emit('activate', undefined),
@@ -158,7 +159,7 @@ export async function createGame({
   );
 
   const followers = new Map<HTMLElement, FollowAnchor>();
-  const placeFollowers = (alpha: number) => {
+  function placeFollowers(alpha: number) {
     const { frame, position } = wizard.parts(alpha).sprite;
     const feet = {
       x: position.x + frame.ground.x * ART_SCALE,
@@ -180,7 +181,7 @@ export async function createGame({
       }
       element.style.transform = `translate(${x}px, ${y}px)`;
     }
-  };
+  }
 
   const loop = new FixedStepLoop({
     update: (step) => {
@@ -202,15 +203,17 @@ export async function createGame({
   });
   resizeObserver.observe(canvas);
 
-  const save = () => saveSnapshot(sessionStorage, wizard.snapshot());
-  const onVisibilityChange = () => {
+  function save() {
+    saveSnapshot(sessionStorage, wizard.snapshot());
+  }
+  function onVisibilityChange() {
     if (document.visibilityState === 'hidden') {
       save();
       loop.stop();
     } else {
       loop.start();
     }
-  };
+  }
   document.addEventListener('visibilitychange', onVisibilityChange);
   addEventListener('pagehide', save);
 

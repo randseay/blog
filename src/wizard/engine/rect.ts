@@ -7,11 +7,14 @@ export interface Rect {
   height: number;
 }
 
-export const intersects = (a: Rect, b: Rect) =>
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
+export function intersects(a: Rect, b: Rect): boolean {
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
 
 /** Shortest distance from a point to a rectangle, 0 when inside. */
 export function distanceToRect(point: Vec2, rect: Rect): number {
