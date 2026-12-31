@@ -7,8 +7,13 @@ import type { Game } from '@wizard/game';
 
 import { clearTuning, saveTuning } from './tuningStorage';
 
-const speed = (value: number) => `${value} px/s`;
-const percent = (value: number) => `${Math.round(value * 100)}%`;
+function speed(value: number): string {
+  return `${value} px/s`;
+}
+
+function percent(value: number): string {
+  return `${Math.round(value * 100)}%`;
+}
 
 const SLIDERS: {
   key: keyof WizardTuning;
@@ -104,25 +109,26 @@ export default function TuningPanel({
   }, [game, tuning]);
   const [copied, setCopied] = useState(false);
 
-  const update = (key: keyof WizardTuning, value: number) => {
+  function update(key: keyof WizardTuning, value: number) {
     const next = { ...tuning, [key]: value };
     setTuning(next);
     setCopied(false);
     saveTuning(next);
-  };
+  }
 
-  const copy = async () => {
+  async function copy() {
     await navigator.clipboard.writeText(JSON.stringify(tuning, null, 2));
     setCopied(true);
-  };
+  }
 
-  const reset = () => {
+  function reset() {
     clearTuning();
     location.reload();
-  };
+  }
 
-  const rate = (speed: number) =>
-    `${strideRate(speed, tuning.strideSpeed).toFixed(2)}x`;
+  function rate(speed: number): string {
+    return `${strideRate(speed, tuning.strideSpeed).toFixed(2)}x`;
+  }
 
   return (
     <form

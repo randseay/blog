@@ -8,7 +8,9 @@ import {
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
 
-const subscribeToNothing = () => () => {};
+function subscribeToNothing() {
+  return () => {};
+}
 
 export default function ThemeSwitch() {
   // The theme is only known on the client, so render nothing during SSR and
@@ -24,11 +26,11 @@ export default function ThemeSwitch() {
     return null;
   }
 
-  const changeTheme = () => {
+  function changeTheme() {
     setTheme(
       theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark',
     );
-  };
+  }
 
   return (
     <div className="flex items-center gap-x-2">

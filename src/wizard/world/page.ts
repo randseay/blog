@@ -52,20 +52,20 @@ const LABEL_ATTRIBUTE = 'data-wizard-label';
 /** Set on whatever he's next to; styled in `globals.css`. */
 const TARGET_ATTRIBUTE = 'data-wizard-target';
 
-const toRect = ({ x, y, width, height }: DOMRectReadOnly): Rect => ({
-  x,
-  y,
-  width,
-  height,
-});
+function toRect({ x, y, width, height }: DOMRectReadOnly): Rect {
+  return { x, y, width, height };
+}
 
-const isVisible = ({ x, y, width, height }: Rect) =>
-  width > 0 &&
-  height > 0 &&
-  x + width > 0 &&
-  y + height > 0 &&
-  x < innerWidth &&
-  y < innerHeight;
+function isVisible({ x, y, width, height }: Rect): boolean {
+  return (
+    width > 0 &&
+    height > 0 &&
+    x + width > 0 &&
+    y + height > 0 &&
+    x < innerWidth &&
+    y < innerHeight
+  );
+}
 
 function interactionFor(element: HTMLElement): Interaction {
   if (element instanceof HTMLAnchorElement) {
